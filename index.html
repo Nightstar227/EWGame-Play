@@ -3231,6 +3231,7 @@ hr.rule { border:0; border-top:var(--line-w) solid var(--line); margin:var(--sp-
 #bureau2Screen .dl.dl-1 .dn b, #bureau2Screen .dl.dl-1 .dn b.ty { display: inline; flex: 0 1 auto; max-width: 70%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 600 13px var(--font-ui); letter-spacing: 0; }
 #bureau2Screen .dl.dl-1 .dn small { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #bureau2Screen .dl.dl-1 .stamp { font-size: 9px; padding: 0 4px; transform: none; }
+#bureau2Screen .dl.dl-1 .b2xdel { flex: 0 0 auto; min-height: 20px; padding: 0 7px; font-size: 10px; }   /* (v355.0) the Delete button on an example row (the Skiff, the Kestrel) */
 #bureau2Screen .dl.on { background: color-mix(in srgb, var(--panel) 80%, var(--text)); border-left: 3px solid var(--accent); }
 /* (v118.1) a captain's note in the Battle scars box: typed, pink, a pin line down the left */
 #bureau2Screen .b2note { font: 12px/1.35 var(--type); color: #ffc4c9; border-left: 3px solid #ff8a94; padding: 3px 8px; background: rgba(22,16,14,.5); }
@@ -4533,7 +4534,7 @@ html.ew-phone-ui #stCard .st-card-k { font-size: 11px; }
     <section class="panel hidden" id="mmPanel" data-mat="screen small"><div class="panel-head" id="mmPanelHead"></div><div class="panel-body" id="mmPanelBody"></div></section>
     <input type="file" id="mmFile" accept=".json,application/json,text/plain" class="hidden">
   </div>
-  <div class="mm-version" title="The version of the game you are playing">Version v354.0</div>
+  <div class="mm-version" title="The version of the game you are playing">Version v356.0</div>
 </div>
 
 <!-- (v31 A2, section 7l) the end of the war: the game-over screen (Earth's people are gone) or the victory screen (the aliens' home secured). It lies over
@@ -14649,6 +14650,7 @@ Object.assign(SECTION_T_WORDS, {
 //   (v348.5, Alex) LYALL IS SCOTTISH: "just a hint of that accent in the text". A Scots word here and there (wee, aye, mind, canny, bide,
 //   bairns, och), rarely a spelling (nae, cannae, dinnae: one or two a paper at most), never broad dialect. Her papers' numbered points stay plain.
 //   (v348.4, Alex) ENEMY PAPERS ARE DIEGETIC: we have only just met them and are guessing. What our crews SEE, no numbers, no module or part data.
+//   (v352.4) growth-swarm: the line about a quiet front (the old stalemate rule) gave way to the nests' feed and the hull timetable (06q4, 06q6).
 //   Change the words here freely; a new {gap} needs its number in briefFacts.
 // =====================================================================
 const BRIEFING_FROM = {
@@ -14868,7 +14870,8 @@ const BRIEFINGS = [
     points: ['Every place they hold becomes a nest. The more of their growth covers a place, the more it seems to hatch.',
              'Young nests send up only small bodies. Older ones send bigger. Heavy worlds never seem to send the biggest; we think the gravity holds them down.',
              'Far behind their front, masses of small bodies seem to merge into fewer, bigger ones.',
-             'Their numbers seem to keep pace with ours. When the front sits quiet in one region for weeks on end, they start to climb past us, and they do not come back down. Hard fighting seems to stop it.',
+             'Their numbers seem to come from the places they hold. More nests, and older nests, feed more bodies. Burn a nest down and it feeds fewer.',
+             'They seem to answer our yards. Not long after we launch a bigger hull of our own, bodies of that size start to come. Left alone long enough, they come anyway.',
              'A nest\'s growth burns away under fire, fastest under heat and blast, and grows back once the fire stops.'],
     plate: 'growth', caption: 'Small bodies first. The big ones come later.' },
 
@@ -14884,6 +14887,7 @@ const BRIEFINGS = [
              'Hunger. Just after a fight, the mass waits until it clearly outnumbers us where it means to strike. The longer it goes without a fight, the worse the odds it will accept. Give it a quiet week and it will come at us outnumbered. Every attack seems to feed it, and the waiting starts again.',
              'Once an attack starts, the hive keeps feeding it until the odds turn badly against it, and a hungry hive accepts worse odds still. Even then it only stops sending more. The bodies already fighting stay and die.',
              'They eat. A hurt body will eat one of its own crippled kin, or a crippled ship of ours no bigger than itself, and seems to mend and rearm on the meal. Near their nests, a hurt or hungry body eats a fresh hatchling. They need no docks.',
+             'They want back what they lose. When we take every place in a region, packs of bodies come for it for some weeks. Then it quietens.',
              'The nodes. Every group of bodies seems to follow one body. We call it the node: a synapse for a small group, a ganglion or a cortex for the bigger ones. Kill that body and another seems to take up the work, much as a deputy takes over on our side.'],
     plate: 'fight', caption: 'How long the mass waits, and for what odds. Each attack feeds it, and the wait starts again.' },
 
@@ -14897,6 +14901,20 @@ const BRIEFINGS = [
              'Leave, and it grows back. Within minutes of our ships pulling out, a burnt nest starts to grow again, and it is soon whole.',
              'Burnt to nothing, the place can be taken like any other.'],
     plate: 'nests', caption: 'Burning out a nest. Stay, and it burns down. Leave, and it grows back.' },
+
+  // (v352.4, the Swarm campaign revamp's plan: "a Section T briefing, On Nests") The seven tiers of a nest (06q4), as our watchers have named them, and
+  //  how to read a nest's card. Checked against 06q4 (tiers by age, infestation tops, feed by tier and by how full, one size more a tier) and 06q6.
+  { id: 'tiers-swarm', race: 'swarm', who: 'lyall', title: 'On Nests', kicker: 'Seven sizes of nest, and what each one means for us.',
+    scene: ['The watch officers have started giving the nests names, Chief Designer. I let them. A thing with a name is a thing you can count, and counting is most of my job.',
+            'A nest is nae one thing. It starts as a wee patch of growth that could not hurt a tug, and if it is left to bide it becomes something the size of a country that sends up cruisers. In the old pictures the scientist aye says "it\'s growing". He is never wrong, and nobody ever thanks him.'],
+    points: ['We count seven sizes of nest, by age: spore bed, nest, brood nest, hive, great hive, ganglion hive and cortex hive. A place\'s card names its nest\'s size.',
+             'A new nest is weak. It is a spore bed, and a few ships can burn it out in one visit.',
+             'Each size holds far more of their growth than the last. That growth is what our ships must burn away to take the place, so an old nest is a long siege.',
+             'Each size feeds more bodies. A full nest feeds the most. A nest we have burnt half away feeds about half.',
+             'Each size launches bodies one hull size bigger than the last, where the world\'s gravity lets them lift.',
+             'Nests grow slowly, over months and years. The ones nearest us are the ones worth burning young.',
+             'Heat weapons burn their growth far faster than anything else we have. Blast is second.'],
+    plate: 'tiers', caption: 'A nest left alone. Each size holds more growth, feeds more bodies and launches bigger ones.' },
 
   { id: 'organs-swarm', race: 'swarm', who: 'lyall', title: 'On Swarm Organs', kicker: 'Organs our crews have met, and what each one does. Field notes, not all confirmed.',
     scene: ['Every body is grown for a job, Chief Designer, and the hive has more jobs than we have names for. My lads and lasses name the organs as they meet them, usually after something unpleasant and now and then after a monster from a late-night creature feature. I have vetoed the worst of those.',
@@ -17428,7 +17446,13 @@ const SETTINGS = {
                  Leviathan: { week: 60, weight: 1, berths: { titan: 1 }, tier3: true },
                  'Deep mother': { week: 60, weight: 1, berths: { capital: 1 }, tier3: true },
                  // (v52, tiny-hull.md s6) the Hatcher: the cheap early brood ship that carries two Mites (placeholder numbers until the Swarm numbers update)
-                 Hatcher: { week: 0, weight: 1, berths: { corvette: 1 } } },
+                 Hatcher: { week: 0, weight: 1, berths: { corvette: 1 } },
+                 // (v352.3) the four LAST STAND bodies join the war (`late: true`): each is the last body of its size by the hull timetable (06q6), and never
+                 //  comes where that rule does not run
+                 Howler: { week: 100000, weight: 1, late: true },
+                 Lasher: { week: 100000, weight: 1, late: true },
+                 Gorger: { week: 100000, weight: 1, late: true },
+                 Devourer: { week: 100000, weight: 1, late: true } },
   // (v76, build C of notes/plans/aliens/delver-sylph-tier01.md) THE OTHER ENEMIES' ROSTERS, in the same form as alienRoster (one row per design by name).
   //  A Delver or Sylph war reads its own table here (06g campaignAlienRoster); the Swarm's stays alienRoster. All numbers are first placeholders.
   //  The Delvers: drones and Breakers from week 0, and the Drone tender too (Alex 29 Oct: in the early game their crewed ships jump into Earth's AO, drop
@@ -18222,6 +18246,22 @@ const SETTINGS = {
                                 //     (so a full place of 100 fires 80 a second, as the old Swarm station's four guns did; 200 on a tier 5 big place)
   swarmGravityBySize: { small: 0.01, mid: 0.1, big: 0.3 },   // ... the gravity of an atlas row that names none
   // (v352.1, Alex 28 Nov 2026) THE NESTS GROW (plan https://claude.ai/artifact/UWA5nAEwBoasf5CgRoVK6k; 06q4). A slow steady curve: the main way the Swarm grows.
+  // (v352.3) THE SWARM'S HULL TIMETABLE (06q6): each size opens when we finish our own hull project of that size, never before its earliest week
+  //  and never after its latest
+  swarmTimetable: 1,            // 1 = the timetable (in a war begun with the v352.0 opening). 0 = the roster's own weeks and the Tier 2 / Tier 3 switches
+  swarmSizeEarliest: { corvette: 8, frigate: 25, destroyer: 50, cruiser: 100, capital: 180, titan: 500 },   // ... the earliest war week of each size
+  swarmSizeLatest: { corvette: 8, frigate: 60, destroyer: 120, cruiser: 220, capital: 350, titan: 650 },    // ... and the latest
+  swarmBodyGap: { corvette: 10, frigate: 10, destroyer: 15, cruiser: 15, capital: 20, titan: 20 },          // ... within a size, the weeks between one body and the next
+  swarmSpikeFirst: { corvette: 8, frigate: 8, destroyer: 8, cruiser: 6, capital: 4, titan: 2 },             // ... the pack that arrives together when a size opens
+  swarmSpikeLaterShare: 0.5,    // ... a later body of a size arrives with this share of that pack
+  // (v352.5) THE SWARM'S COUNTER-SURGE (06q7): a region the Swarm has lost (we hold every place in it) gets packs thrown at it for a few weeks
+  swarmSurge: 1,                // 1 = the surge (in a war begun with the v352.0 opening). 0 = none
+  swarmSurgeWeeks: 3,           // ... it lasts this many war weeks, one lot of packs a week
+  swarmSurgeShare: 0.2,         // ... each week's small craft: this share of our living ships
+  swarmSurgeMin: 6,             // ... never fewer than this
+  swarmSurgeMax: 60,            // ... nor more than this
+  swarmSurgeBigShare: 0.5,      // ... and with them the first body of the Swarm's biggest size: this share of that size's arrival pack (swarmSpikeFirst)
+  swarmSurgeRestWeeks: 8,       // ... the same region gets no new surge for this many weeks after one ends
   // (v352.2) ONE MERGING RULE FOR THE SWARM (06q5): once a week small bodies resting at its places are eaten and the next size up goes on the count
   swarmMergeRule: 1,            // 1 = the one rule (in a war begun with the v352.0 opening). 0 = the three old rules (v53 lean, v149 conversion, v172 combining)
   swarmMergeWeekShare: 0.05,    // ... of each size, at most this share of its bodies merge a week
@@ -39788,6 +39828,9 @@ function swarmSurfaceRowsWeek() {
 function swarmSurfaceLabel(p) {
   if (p.owner !== RED || !(p.infestCap > 0) || !swarmSurfaceOn()) return '';
   if (!(p.infest > 0)) return 'BURNT OUT';
+  // (v352.4) in a war with the nest tiers (06q4) the nest's size comes first: "HIVE · INFESTED 13,500/15,000"
+  const tierName = typeof swarmTiersOn === 'function' && swarmTiersOn() && typeof gameWarHere === 'function' && gameWarHere() && campaign && campaign.swarm ? swarmNestTierName(p.id) : '';
+  if (tierName) return tierName.toUpperCase() + ' · INFESTED ' + Math.ceil(p.infest).toLocaleString('en-US') + '/' + Math.round(p.infestCap).toLocaleString('en-US') + (p.burnNow > 0 ? ' (BURNING)' : (p.shipsIn[BLUE] === 0 && p.infest < p.infestCap ? ' (GROWING)' : ''));
   return 'INFESTED ' + Math.ceil(p.infest) + '/' + Math.round(p.infestCap) + (p.burnNow > 0 ? ' (BURNING)' : (p.shipsIn[BLUE] === 0 && p.infest < p.infestCap ? ' (GROWING)' : ''));
 }
 // =====================================================================
@@ -53984,13 +54027,15 @@ function campaignAlienRoster() {
     if (!r || typeof r !== 'object') continue;
     rows.push({ name: name, week: num(r.week, 0), weight: num(r.weight, 1), berths: r.berths && typeof r.berths === 'object' ? Object.assign({}, r.berths) : {},
                 fade: r.fade && typeof r.fade === 'object' ? { week: num(r.fade.week, Infinity), weight: num(r.fade.weight, 0) } : null, tier: Math.floor(num(r.tier, 0)), order: k++,
-                tier2: r.tier2 === true, tier3: r.tier3 === true });   // (v69) a Tier 2 row: it waits for the Swarm's Tier 2 too (swarmTier2On); (v91) a Tier 3 row for the enemy's Tier 3 (swarmTier3On)
+                tier2: r.tier2 === true, tier3: r.tier3 === true, late: r.late === true });   // (v69) a Tier 2 row: it waits for the Swarm's Tier 2 too (swarmTier2On); (v91) a Tier 3 row for the enemy's Tier 3 (swarmTier3On)
   }
   rows.sort(function (a, b) { return a.week - b.week || a.order - b.order; });
   if (rows.length === 0) rows.push({ name: 'Swarmling', week: 0, weight: 1, berths: { small: 10 }, fade: null, tier: 0, order: 0 });
   return rows;
 }
 function campaignAlienRowOnline(row, week) {
+  if (typeof swarmRowOnlineByTimetable === 'function') { const v = swarmRowOnlineByTimetable(row, week); if (v !== null) return v; }   // (v352.3) the Swarm's hull timetable: each size has its own gate (06q6)
+  if (row.late) return false;                                // (v352.3) a body that comes only by the timetable (the four Last Stand bodies)
   const early = campaign && campaign.ai && campaign.ai.alien ? campaign.ai.alien.early : null;
   if (early && typeof early[row.name] === 'number') return true;
   if (row.tier3 && SETTINGS.swarmTier2Model === 1) return swarmTier3On(week);   // (v91) a Tier 3 row comes with the enemy's Tier 3 (stage 3 and 4 add the rows)
@@ -54034,6 +54079,7 @@ function swarmTier2On(week) {
 function swarmTier2Note() {
   const delver = !alienIsSwarm() && typeof alienFactionId === 'function' && alienFactionId() === 'delver';   // (v93) the Delvers' Hollow cruiser waits for the same trigger
   if (SETTINGS.swarmTier2Model !== 1 || !campaign || !campaign.ai || !campaign.ai.alien || (!alienIsSwarm() && !delver)) return false;   // (v74: the Swarm's, v93 the Delvers' too)
+  if (typeof swarmTimetableOn === 'function' && swarmTimetableOn()) return false;   // (v352.3) each size has its own gate now (06q6): no Tier 2 moment
   const A = campaign.ai.alien;
   if (A.tier2 && A.tier2.week >= 0) return false;
   const why = swarmTier2Why(campaign.week);
@@ -54073,6 +54119,7 @@ function swarmTier3On(week) {
 // Each week (and when a trigger fires) the moment is written down once, with a log line. Returns true when it was written just now.
 function swarmTier3Note() {
   if (SETTINGS.swarmTier2Model !== 1 || !campaign || !campaign.ai || !campaign.ai.alien) return false;
+  if (typeof swarmTimetableOn === 'function' && swarmTimetableOn()) return false;   // (v352.3) nor a Tier 3 moment
   const A = campaign.ai.alien;
   if (A.tier3 && A.tier3.week >= 0) return false;
   const why = swarmTier3Why(campaign.week);
@@ -57667,6 +57714,7 @@ const CAMPAIGN_V3_STOCK = ['Wasp', 'Picket', 'Harrier', 'Halberd', 'Partisan', '
                            'Puffer', 'Haze',   // (v97.7) the Swarm's spore escorts: the Puffer small craft and the Haze corvette
                            'Mite', 'Hatcher',   // (v52) the Swarm's tiny craft and its brood ship (the Mite first: the Hatcher's pouches hold it by its fixed id)
                            'Brood', 'Hive warden', 'Mother',   // (v69) the Swarm's Tier 2 bodies, after the Mite and Swarmling their pouches hold (the Hive warden carries Mites now)
+                           'Howler', 'Lasher', 'Gorger', 'Devourer',   // (v352.3) the four Last Stand bodies join the war, each as the last body of its size (06q6)
                            'Leviathan', 'Deep mother',   // (v92) the Swarm's Tier 3 bodies, after the Biter and Swarmling their pouches hold
                            'Trainer', 'Sentry', 'Seeker probe', 'Hive constructor',   // (v27 C3) the tutorial's ships: our Trainer and Sentry, the Swarm's probe and construction ship
                            'Spike drone', 'Seeker drone', 'Veil drone', 'Breaker', 'Driver rock', 'Drone tender',   // (v75) the Delvers (the drones first: the tender's cradles hold them)
@@ -61392,6 +61440,8 @@ function swarmNestLine(placeId) {
   if (!swarmNestsOn()) return '';
   const age = campaignNestAge(placeId);
   if (age < 0) return '';
+  const card = typeof swarmNestCardWords === 'function' ? swarmNestCardWords(placeId) : '';   // (v352.4) with the nest tiers on: the tier's own words (06q4)
+  if (card) return 'nest ' + card;
   const hit = campaignLocationById(placeId), yard = !!(hit && hit.loc.job === 'yard'), big = campaignNestBiggest(placeId);
   const life = typeof swarmLifeLine === 'function' ? swarmLifeLine(placeId) : '';   // (v149.0) its infestation and gravity (06q2)
   return 'nest ' + plural(Math.floor(age), 'week') + ' old' + (yard ? ', hatches up to ' + swarmClassWords(big) : ' (no broods: it hatches nothing yet)') + life;
@@ -61444,8 +61494,10 @@ function campaignSwarmDawn() {
   if (typeof swarmTiersWeek === 'function') swarmTiersWeek();                 // (v352.1) nests that have gone up a tier; the battle's places take their new tops (06q4)
   if (campaign.ai && campaign.ai.on === true && !campaign.earthOnly) campaignSwarmGrowWeek();
   if (typeof campaignSwarmLifeWeek === 'function') campaignSwarmLifeWeek();   // (v149.0) infestation grows; masses of small ships convert to bigger ones (06q2)
+  if (typeof swarmTimetableWeek === 'function') swarmTimetableWeek();         // (v352.3) the sizes whose gate has opened, the bodies that have arrived and their spikes (06q6)
   if (typeof swarmMergeWeek === 'function') swarmMergeWeek();                 // (v352.2) the one merging rule: small bodies into the next size up (06q5)
   if (typeof swarmOpeningWeek === 'function') swarmOpeningWeek();             // (v352.0) the places due to turn red, the reseeding, the weekly packs (06q3)
+  if (typeof swarmSurgeWeek === 'function') swarmSurgeWeek();                 // (v352.5) a region the Swarm has just lost gets a surge of packs for a few weeks (06q7)
 }
 // What the Swarm's numbers look like now, for the tests and the map: the nests (age, biggest class), the lean, the spread.
 function campaignSwarmSummary() {
@@ -61823,8 +61875,8 @@ function swarmPackDesign() {
 }
 // A raid of n small craft that comes out at `entry` and flies straight at `target` (06e campaignFleetEnters; 06c theatreSwarmPress sends it). Returns the fleet.
 // `enRoute` (0 to 1): it was sent before now and comes out that share of the way from `entry` to `target`.
-function swarmRaidFleet(entry, target, n, why, enRoute) {
-  const id = swarmPackDesign(), front = campaignFrontId();
+function swarmRaidFleet(entry, target, n, why, enRoute, designId) {
+  const id = designId || swarmPackDesign(), front = campaignFrontId();   // (v352.3: designId = a spike of a new body, 06q6)
   if (!id || !(n > 0) || !entry || !target) return null;
   const f = campaignMakeFleet(1, [], [], front, entry), info = campaignShipInfo(id);
   campaignPutShips(campaignGroupFor(f, id, campaignIsDesign(id) ? id : '', info.jumps, info.jumps), Math.floor(n), [], []);
@@ -62013,6 +62065,38 @@ function swarmNestTier(placeId) {
   return swarmTierOfAge(Math.max(0, campaign.week - n.since));
 }
 function swarmNestTierName(placeId) { return SWARM_TIER_NAMES[swarmNestTier(placeId)] || ''; }
+// (v352.4) The biggest size a nest launches now: what its age and its world's gravity allow (06q), and no size the Swarm's timetable has not opened (06q6).
+function swarmNestLaunches(placeId) {
+  const age = campaignNestAge(placeId);
+  if (age < 0) return '';
+  let best = '';
+  for (const cls of berthClassIds()) {
+    if (age + 1e-9 < swarmNestNeedWeeks(cls) || (typeof swarmGravityLets === 'function' && !swarmGravityLets(placeId, cls))) continue;
+    if (typeof swarmSizeOpen === 'function' && swarmSizeOpen(cls) === false) continue;
+    best = cls;
+  }
+  return best;
+}
+// "small craft", "corvettes", "destroyers": a size in the plural, for the cards.
+function swarmClassPlural(cls) {
+  if (!cls) return 'nothing';
+  const w = berthClassName(cls).toLowerCase();
+  return /craft$/.test(w) ? w : w + 's';
+}
+// (v352.4, plan "What the player sees") The nest's words for the place card and the region page, '' when the tiers are off:
+//   "Hive (tier 4), 62 weeks old. Infestation 13,500 of 15,000. Feeds about 14 ships. Launches up to destroyers."
+function swarmNestCardWords(placeId) {
+  if (!swarmTiersOn()) return '';
+  const tier = swarmNestTier(placeId);
+  if (tier <= 0) return '';
+  const n = campaign.swarm.nests[placeId], age = Math.max(0, Math.floor(campaign.week - n.since + 1e-9)), num = function (v) { return Math.round(v).toLocaleString('en-US'); };
+  const cap = swarmInfestCapOf(placeId), big = swarmNestLaunches(placeId);
+  let t = SWARM_TIER_NAMES[tier] + ' (tier ' + tier + '), ' + plural(age, 'week') + ' old.';
+  if (cap > 0) t += ' Infestation ' + num(swarmInfestOf(placeId)) + ' of ' + num(cap) + '.';
+  if (swarmFeedOn()) { const fed = Math.round(swarmNestFeedOf(placeId)); t += ' Feeds about ' + plural(fed, 'ship') + '.'; }
+  t += big ? ' Launches up to ' + swarmClassPlural(big) + '.' : ' Launches nothing yet.';
+  return t;
+}
 
 // ---- B. Infestation by tier ----
 // (06q2 swarmInfestCapOf) The most infestation a place's nest can hold at its tier; null = not this rule.
@@ -62031,13 +62115,19 @@ function swarmDefencePoints(p) {
 // battle's places take their nests' new tops.
 function swarmTiersWeek() {
   if (!campaign || !campaign.swarm || !swarmTiersOn()) return;
-  const s = campaign.swarm;
+  const s = campaign.swarm, seen = {};   // (seen: the nests in our sight that grew a tier this dawn, by their new tier: one Dispatch a tier, 24g)
   for (const id in s.nests) {
     const n = s.nests[id];
     if (!n.live) { n.tier = 0; continue; }
     const tier = swarmNestTier(id);
-    if (n.tier > 0 && tier > n.tier) campaignLog('nest', 'The nest at ' + campaignLocName(id) + ' has grown into a ' + SWARM_TIER_NAMES[tier].toLowerCase() + ' (' + plural(Math.floor(campaign.week - n.since), 'week') + ' old): it can hold ' + Math.round(swarmInfestCapOf(id)).toLocaleString('en-US') + ' infestation' + (campaignNestBiggest(id) ? ' and launch bodies up to ' + swarmClassWords(campaignNestBiggest(id)) + ' size' : '') + '.');
+    if (n.tier > 0 && tier > n.tier) campaignLog('nest', 'The Swarm\'s growth at ' + campaignLocName(id) + ' has become a ' + SWARM_TIER_NAMES[tier].toLowerCase() + ' (' + plural(Math.floor(campaign.week - n.since), 'week') + ' old): it can hold ' + Math.round(swarmInfestCapOf(id)).toLocaleString('en-US') + ' infestation' + (campaignNestBiggest(id) ? ' and launch bodies up to ' + swarmClassWords(campaignNestBiggest(id)) + ' size' : '') + '.');
+    if (n.tier > 0 && tier > n.tier && typeof swarmInSight === 'function' && swarmInSight(id)) (seen[tier] = seen[tier] || []).push(id);
     n.tier = tier;
+  }
+  if (typeof dispatchAdd === 'function') for (const tier in seen) {
+    const names = seen[tier].map(function (id) { return campaignLocName(id); }), big = swarmNestLaunches(seen[tier][0]);
+    const list = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
+    dispatchAdd(names.length > 1 ? 'brief.enemy.nestsGrow' : 'brief.enemy.nestGrows', { place: list, tier: SWARM_TIER_NAMES[tier].toLowerCase(), size: swarmClassPlural(big) }, 'map');
   }
   if (typeof campaignBattleLive === 'function' && campaignBattleLive() && typeof swarmSurfaceOn === 'function' && swarmSurfaceOn()) {
     for (const p of battlePlaces) { if (p.owner !== RED || !(p.infestCap > 0)) continue; const cap = swarmInfestCapOf(p.id); if (cap > 0) { p.infestCap = cap; if (p.infest > cap) p.infest = cap; } }
@@ -62168,6 +62258,7 @@ function swarmRoomUsed(x1) {
 }
 // Is this size online for merging: the roster has a body of it out, and the war is deep enough for the size.
 function swarmSizeOnline(cls) {
+  if (typeof swarmSizeOpen === 'function') { const v = swarmSizeOpen(cls); if (v !== null) return v; }   // (v352.3) the size's own gate (06q6)
   return campaign.week + 1e-9 >= swarmNestNeedWeeks(cls);
 }
 // The sizes with a body online, smallest first: [{ cls, rank, id, info, w }] (each size's most-hatched body).
@@ -62296,6 +62387,265 @@ function swarmMergeSummary() {
   let grown = 0, holding = 0;
   for (const r of campaign.docks.list) { if (r.side !== 1) continue; bySize[r.cls] = (bySize[r.cls] || 0) + 1; if (r.merged >= 0) { grown++; if (campaignDockHolding(r)) holding++; } }
   return { on: swarmMergeOn(), made: m.made, eaten: m.eaten, grown: grown, holding: holding, bySize: bySize, last: m.last || null, room: swarmRoomUsed(false) };
+}
+// =====================================================================
+// 5z (continued). (v352.3, Alex 28 Nov 2026) THE SWARM'S HULL TIMETABLE  (SETTINGS.swarmTimetable)
+//   Plan https://claude.ai/artifact/UWA5nAEwBoasf5CgRoVK6k, "When each hull size arrives" (approved, with the four Last Stand bodies and the spikes).
+//
+//   WHAT WAS THERE. Each Swarm body had a week of its own in the roster (01 alienRoster: frigates week 20, destroyers week 30), and the big ones
+//   waited on two switches (06g: "Tier 2" = our Cruiser project or our first fusion ship or week 150; "Tier 3" = our Titan project, our first
+//   antimatter ship or week 300). So the Swarm had destroyers at week 30, when a player is still on small craft and corvettes.
+//
+//   THE RULE NOW (a war begun with the v352.0 opening, with the nests feeding the Swarm: 06q4).
+//   * EACH SIZE HAS A GATE. A size opens when we finish our own hull project for that size, but never before its EARLIEST week (swarmSizeEarliest)
+//     and never after its LATEST week (swarmSizeLatest): frigates 25 to 60, destroyers 50 to 120, cruisers 100 to 220, capitals 180 to 350, titans
+//     500 to 650. Corvettes are fixed at week 8 (we start with corvettes). Small craft from the start. A fast player meets each size sooner; a slow
+//     one still meets it by the latest week. The earliest week is the week the oldest nests can be old enough for the size (06q4).
+//   * WITHIN A SIZE the first body of the roster comes with the size and the others follow swarmBodyGap weeks apart (10 for corvettes and
+//     frigates, 15 for destroyers and cruisers, 20 for capitals and titans), in the roster's order.
+//   * THE FOUR LAST STAND BODIES JOIN THE WAR as the last body of their size: the Howler (destroyer), the Lasher (cruiser), the Gorger (capital)
+//     and the Devourer (titan). Their roster rows are marked `late: true`: outside this rule they never come.
+//   * EACH ARRIVAL IS A SPIKE. The week a size opens, a pack of its first body sets out for our front together (swarmSpikeFirst: 8 for the sizes
+//     up to destroyer, 6 cruisers, 4 capitals, 2 titans), with a red Dispatch. Each later body of a size arrives the same way with half as many.
+//     After that the merging rule (06q5) and the nests feed the body in steadily.
+//   * THE OLD SWITCHES ARE NOT USED HERE: the roster's own weeks for the bodies, the Swarm's Tier 2 and Tier 3 moments, and the director bringing
+//     a row early. (A row's week still brings its step of the Swarm's Alloys and its places' tier, as before.)
+//   State: campaign.swarm.sizes = { size: { week, why } } and campaign.swarm.bodies = { name: week it came }.
+//   Hooks: 06g campaignAlienRowOnline asks swarmRowOnlineByTimetable; 06g swarmTier2Note and swarmTier3Note stay silent; 06q campaignSwarmDawn
+//   calls swarmTimetableWeek; 06q5 swarmSizeOnline asks swarmSizeOpen; 06k installs the four bodies; 24g the Dispatch.
+//   Check: tools/v352.3/swarm-timetable-check.js
+// =====================================================================
+
+function swarmTimetableOn() {
+  return SETTINGS.swarmTimetable === 1 && !!campaign && typeof alienIsSwarm === 'function' && alienIsSwarm() && typeof swarmFeedOn === 'function' && swarmFeedOn();
+}
+function swarmTimetableState() {
+  const s = campaign.swarm;
+  if (!s.sizes || typeof s.sizes !== 'object') s.sizes = {};
+  if (!s.bodies || typeof s.bodies !== 'object') s.bodies = {};
+  return s;
+}
+// A roster row's size (its body's berth class), '' when the body is not installed.
+const swarmRowClassCache = {};
+function swarmRowClass(name) {
+  if (swarmRowClassCache[name]) return swarmRowClassCache[name];
+  const id = campaignV3IdOf(name), info = typeIndexById(id) >= 0 ? campaignV3Info(id) : null;
+  if (!info) return '';
+  return (swarmRowClassCache[name] = info.berth || info.sizeClass);
+}
+// Why a size is open at `week` ('' = it is not): small craft from the start; any other at its latest week, or from its earliest week once our own
+// hull project of that size is finished (a size with no project of ours, the corvette, opens at its earliest week).
+function swarmSizeOpenWhy(cls, week) {
+  const S = SETTINGS, w = typeof week === 'number' ? week : campaign.week;
+  if (berthRank(cls) <= berthRank('small')) return 'from the start';
+  const first = (S.swarmSizeEarliest || {})[cls], last = (S.swarmSizeLatest || {})[cls];
+  if (!(first >= 0)) return 'from the start';                    // (a size the table does not name is not gated)
+  if (last >= 0 && w + 1e-9 >= last) return 'war week ' + Math.round(last) + ' has come';
+  if (w + 1e-9 < first) return '';
+  const done = campaign.research && Array.isArray(campaign.research.done) && campaign.research.done.indexOf(cls) >= 0;
+  if (done) return 'we finished the ' + berthClassName(cls) + ' project';
+  if (!(last >= 0) || last <= first || !swarmSizeHasProject(cls)) return 'war week ' + Math.round(first) + ' has come';
+  return '';
+}
+// Is there a hull project of ours for this size (06m: its id is the size's)?
+function swarmSizeHasProject(cls) {
+  if (typeof RESEARCH_PROJECTS !== 'undefined' && Array.isArray(RESEARCH_PROJECTS)) return RESEARCH_PROJECTS.some(function (p) { return p.id === cls && p.kind === 'hull'; });
+  return ['frigate', 'destroyer', 'cruiser', 'capital', 'titan'].indexOf(cls) >= 0;
+}
+// The week a size opened (Infinity: not yet at `week`).
+function swarmSizeOpenWeek(cls, week) {
+  if (berthRank(cls) <= berthRank('small')) return 0;
+  const rec = swarmTimetableState().sizes[cls];
+  if (rec && rec.week >= 0) return rec.week;
+  const w = typeof week === 'number' ? week : campaign.week;
+  return swarmSizeOpenWhy(cls, w) !== '' ? Math.floor(w + 1e-9) : Infinity;
+}
+// (06q5 swarmSizeOnline) Is a size open now? null = this rule does not run (the caller keeps its own).
+function swarmSizeOpen(cls) {
+  if (!swarmTimetableOn()) return null;
+  return swarmSizeOpenWeek(cls, campaign.week) <= campaign.week + 1e-9;
+}
+// The roster's rows of one size in the order they arrive: the roster's own order, the `late` rows (the Last Stand bodies) last.
+function swarmSizeRows(cls) {
+  return campaignAlienRoster().filter(function (r) { return swarmRowClass(r.name) === cls; }).sort(function (a, b) { return (a.late ? 1 : 0) - (b.late ? 1 : 0) || a.week - b.week || a.order - b.order; });
+}
+// The week a row's body arrives (Infinity: its size is not open at `week`).
+function swarmRowArrives(row, week) {
+  const cls = swarmRowClass(row.name);
+  if (!cls) return Infinity;
+  const open = swarmSizeOpenWeek(cls, week);
+  if (!(open < Infinity)) return Infinity;
+  if (berthRank(cls) <= berthRank('small')) return 0;
+  const rows = swarmSizeRows(cls), gap = Math.max(0, (SETTINGS.swarmBodyGap || {})[cls] || 0);
+  let k = 0; for (let i = 0; i < rows.length; i++) if (rows[i].name === row.name) { k = i; break; }
+  return open + k * gap;
+}
+// (06g campaignAlienRowOnline) Is this roster row's body online at `week`? null = this rule does not run (the roster's own weeks and switches do).
+function swarmRowOnlineByTimetable(row, week) {
+  if (!swarmTimetableOn()) return null;
+  const w = typeof week === 'number' ? week : campaign.week;
+  return w + 1e-9 >= swarmRowArrives(row, w);
+}
+// Each dawn (06q campaignSwarmDawn, before the merging): a size whose gate has opened is written down, and each body that has arrived is written
+// down and sends its spike.
+function swarmTimetableWeek() {
+  if (!campaign || !campaign.swarm || !swarmTimetableOn() || campaign.earthOnly) return;
+  const s = swarmTimetableState(), S = SETTINGS, week = Math.floor(campaign.week + 1e-9);
+  const quiet = s.timetableFrom === undefined && week > 1;       // (a war already under way when this rule first runs: what is online is written down without spikes)
+  if (s.timetableFrom === undefined) s.timetableFrom = week;
+  for (const cls of berthClassIds()) {
+    if (berthRank(cls) <= berthRank('small') || (s.sizes[cls] && s.sizes[cls].week >= 0)) continue;
+    const why = swarmSizeOpenWhy(cls, campaign.week);
+    if (!why || swarmSizeRows(cls).length === 0) continue;
+    s.sizes[cls] = { week: week, why: why };
+    if (!quiet) campaignLog('aliens', 'The Swarm\'s ' + berthClassName(cls).toLowerCase() + '-size bodies come online (' + why + '): ' + swarmSizeRows(cls).map(function (r) { return 'the ' + r.name; }).join(', then ') + '.');
+  }
+  for (const row of campaignAlienRoster()) {
+    if (s.bodies[row.name] !== undefined || !swarmRowOnlineByTimetable(row, campaign.week)) continue;
+    s.bodies[row.name] = week;
+    const cls = swarmRowClass(row.name);
+    if (quiet || berthRank(cls) <= berthRank('small')) continue;
+    swarmSpikeSend(row.name, cls, swarmSizeRows(cls)[0].name === row.name);
+  }
+}
+// The spike: a pack of the new body sets out for our front together. first: it is the first body of its size (a full pack; a later body half).
+function swarmSpikeSend(name, cls, first) {
+  const S = SETTINGS, id = campaignV3IdOf(name);
+  const full = Math.max(0, Math.floor((S.swarmSpikeFirst || {})[cls] || 0)), n = first ? full : Math.max(1, Math.ceil(full * Math.max(0, S.swarmSpikeLaterShare)));
+  if (!(full > 0) || typeIndexById(id) < 0) return 0;
+  const target = swarmPackTarget(), entry = target ? swarmRaidEntry(target) : '';
+  if (!entry) return 0;
+  const f = swarmRaidFleet(entry, target, n, 'a pack of new Swarm bodies, come out at ' + campaignLocName(entry), 0, id);
+  if (!f) return 0;
+  const s = swarmTimetableState();
+  s.spikes = (s.spikes || 0) + 1;
+  campaignLog('nest', 'A pack of ' + n + ' ' + name + (n === 1 ? '' : 's') + ' (' + berthClassName(cls).toLowerCase() + ' size, ' + (first ? 'the first bodies of that size' : 'a new kind of body') + ') comes out at ' + campaignPlaceWithArea(entry) + ' and flies for ' + campaignPlaceWithArea(target) + '.');
+  if (typeof dispatchAdd === 'function') dispatchAdd(first ? 'brief.enemy.swarmNewSize' : 'brief.enemy.swarmNewBody', { n: n, size: berthClassName(cls).toLowerCase(), place: campaignLocName(target), from: campaignAreaName(entry) }, 'map');
+  return n;
+}
+// What the timetable says now, for the checks and the screens: each size's gate and each body's week.
+function swarmTimetableSummary() {
+  if (!campaign || !campaign.swarm) return null;
+  const s = swarmTimetableState(), S = SETTINGS, sizes = {}, bodies = {};
+  for (const cls of berthClassIds()) {
+    const rows = swarmSizeRows(cls);
+    if (!rows.length) continue;
+    sizes[cls] = { open: swarmSizeOpenWeek(cls, campaign.week), why: s.sizes[cls] ? s.sizes[cls].why : swarmSizeOpenWhy(cls, campaign.week), earliest: (S.swarmSizeEarliest || {})[cls], latest: (S.swarmSizeLatest || {})[cls], rows: rows.map(function (r) { return r.name; }) };
+    for (const r of rows) bodies[r.name] = swarmRowArrives(r, campaign.week);
+  }
+  return { on: swarmTimetableOn(), sizes: sizes, bodies: bodies, came: Object.assign({}, s.bodies), spikes: s.spikes || 0 };
+}
+// =====================================================================
+// 5z (continued). (v352.5, Alex 28 Nov 2026) THE SWARM'S COUNTER-SURGE  (SETTINGS.swarmSurge)
+//   Plan https://claude.ai/artifact/UWA5nAEwBoasf5CgRoVK6k: "A counter-surge after each loss. When the Swarm loses a region it throws a surge of seeders
+//   and bodies at it within the next few weeks, then settles. The rhythm is advance, hold the surge, build up, advance."
+//
+//   THE RULE (a war begun with the v352.0 opening, with the nests feeding the Swarm: 06q4).
+//   * WHEN. A region beyond our home region in which the Swarm held a place, and of which we now hold every place, is a region the Swarm has LOST.
+//     The rule names no region: it follows whatever we take.
+//   * WHAT. For swarmSurgeWeeks war weeks, each week, two packs set out for a place of ours in that region (a different one each week, by the war's
+//     dice): small craft, swarmSurgeShare of our living ships (never under swarmSurgeMin nor over swarmSurgeMax), and with them the first body of the
+//     biggest size the Swarm has (06q6), swarmSurgeBigShare of that size's arrival pack. They are raids (06q3): they wait for no odds and never turn
+//     back. They are extra bodies, as the weekly packs are. A place they clear of us is seeded by the bodies that crash into it (06b2b), as ever.
+//   * THEN IT SETTLES. After those weeks the surge is over. It also ends at once if we no longer hold any place in the region (it has what it came
+//     for). The same region gets no new surge for swarmSurgeRestWeeks weeks after one ends, so a place changing hands back and forth is not a surge
+//     every week.
+//   * THE NEWS. A red Dispatch when it starts ('brief.enemy.swarmSurge'), a calm one when it is spent and the region is still ours.
+//   State: campaign.swarm.surge = { red: { regionId: true }, runs: [{ region, from, until, sent, ships }], rest: { regionId: week }, count }.
+//   Hooks: 06q campaignSwarmDawn calls swarmSurgeWeek (after the opening's week); 24g the two Dispatch lines; 01 the settings.
+//   Check: tools/v352.5/swarm-surge-check.js
+// =====================================================================
+
+function swarmSurgeOn() {
+  return SETTINGS.swarmSurge === 1 && !!campaign && typeof alienIsSwarm === 'function' && alienIsSwarm() && typeof swarmFeedOn === 'function' && swarmFeedOn();
+}
+function swarmSurgeState() {
+  const s = campaign.swarm;
+  if (!s.surge || typeof s.surge !== 'object') s.surge = { red: {}, runs: [], rest: {}, count: 0 };
+  if (!s.surge.red) s.surge.red = {};
+  if (!Array.isArray(s.surge.runs)) s.surge.runs = [];
+  if (!s.surge.rest) s.surge.rest = {};
+  return s.surge;
+}
+// A region's places that count (not a site still waiting on our research), and who holds them now: { all, ours, red }.
+function swarmSurgeRegionCount(reg) {
+  let all = 0, ours = 0, red = 0;
+  for (const l of reg.locations) {
+    if (typeof campaignLocationLocked === 'function' && campaignLocationLocked(l.id)) continue;
+    const o = swarmPlaceOwnerNow(l.id);
+    all++; if (o === 0) ours++; else if (o === 1) red++;
+  }
+  return { all: all, ours: ours, red: red };
+}
+// The body that comes with a surge's small craft: the first body of the biggest size the Swarm has now, and how many. null when it has only small craft.
+function swarmSurgeBig() {
+  if (typeof swarmTimetableOn !== 'function' || !swarmTimetableOn()) return null;
+  let best = null;
+  for (const cls of berthClassIds()) {
+    if (berthRank(cls) <= berthRank('small') || swarmSizeOpen(cls) !== true) continue;
+    const rows = swarmSizeRows(cls);
+    if (!rows.length || typeIndexById(campaignV3IdOf(rows[0].name)) < 0) continue;
+    const full = Math.max(0, Math.floor((SETTINGS.swarmSpikeFirst || {})[cls] || 0));
+    if (full > 0) best = { cls: cls, name: rows[0].name, id: campaignV3IdOf(rows[0].name), n: Math.max(1, Math.ceil(full * Math.max(0, SETTINGS.swarmSurgeBigShare))) };
+  }
+  return best;
+}
+// One week of one surge: the packs set out. Returns the ships sent (0: none could be sent).
+function swarmSurgeSend(run, reg) {
+  const S = SETTINGS, ours = reg.locations.filter(function (l) { return swarmPlaceOwnerNow(l.id) === 0; });
+  if (!ours.length) return 0;
+  const target = ours[Math.min(ours.length - 1, Math.floor(campaignRand() * ours.length))].id, entry = swarmRaidEntry(target);
+  if (!entry) return 0;
+  const least = Math.max(1, Math.floor(S.swarmSurgeMin)), most = Math.max(least, Math.floor(S.swarmSurgeMax));
+  const n = Math.max(least, Math.min(most, Math.ceil(Math.max(0, S.swarmSurgeShare) * campaignShipsAliveCount(0))));
+  const why = 'the Swarm\'s surge for ' + reg.name + ', come out at ' + campaignLocName(entry);
+  let sent = 0;
+  if (swarmRaidFleet(entry, target, n, why)) sent += n;
+  const big = swarmSurgeBig();
+  if (big && swarmRaidFleet(entry, target, big.n, why, 0, big.id)) sent += big.n;
+  if (!(sent > 0)) return 0;
+  campaignLog('nest', 'The Swarm\'s surge for ' + reg.name + ' (week ' + (run.sent + 1) + ' of ' + (run.until - run.from) + '): ' + n + ' small craft' + (big && sent > n ? ' and ' + big.n + ' ' + big.name + (big.n === 1 ? '' : 's') : '') + ' come out at ' + campaignPlaceWithArea(entry) + ' and fly for ' + campaignPlaceWithArea(target) + '.');
+  run.sent++; run.ships = (run.ships || 0) + sent; run.place = target; run.entry = entry;
+  return sent;
+}
+// Each dawn (06q campaignSwarmDawn): the regions the Swarm has just lost start a surge; the surges under way send this week's packs; the spent ones end.
+function swarmSurgeWeek() {
+  if (!campaign || !campaign.swarm || !swarmSurgeOn() || campaign.earthOnly || !campaign.ai || campaign.ai.on !== true) return;
+  const S = SETTINGS, g = swarmSurgeState(), week = Math.floor(campaign.week + 1e-9), home = swarmHomeCol();
+  for (const reg of longMapRegions()) {
+    if (reg.col <= home || !reg.locations || !reg.locations.length) continue;
+    const c = swarmSurgeRegionCount(reg);
+    if (c.red > 0) { g.red[reg.id] = true; continue; }
+    if (!g.red[reg.id] || c.all === 0 || c.ours < c.all) continue;
+    g.red[reg.id] = false;                                       // (lost: every place in it is ours now)
+    if (g.runs.some(function (r) { return r.region === reg.id; })) continue;
+    if (g.rest[reg.id] !== undefined && week < g.rest[reg.id]) continue;
+    const run = { region: reg.id, from: week, until: week + Math.max(1, Math.floor(S.swarmSurgeWeeks)), sent: 0, ships: 0 };
+    g.runs.push(run); g.count = (g.count || 0) + 1;
+    campaignLog('aliens', 'The Swarm has lost ' + reg.name + ' and throws a surge at it: packs of its bodies will come for our places there for ' + plural(run.until - run.from, 'week') + '.');
+  }
+  for (let k = g.runs.length - 1; k >= 0; k--) {
+    const run = g.runs[k], reg = longMapRegionById(run.region);
+    const c = reg ? swarmSurgeRegionCount(reg) : null;
+    let over = !reg || week >= run.until || c.ours === 0;
+    if (!over) {
+      const first = run.sent === 0, n = swarmSurgeSend(run, reg);
+      if (n > 0 && first && typeof dispatchAdd === 'function') dispatchAdd('brief.enemy.swarmSurge', { ao: reg.name, place: campaignLocName(run.place), from: campaignAreaName(run.entry), weeks: run.until - run.from }, 'map');
+    }
+    if (!over) continue;
+    g.runs.splice(k, 1);
+    if (!reg) continue;
+    g.rest[reg.id] = week + Math.max(0, Math.floor(S.swarmSurgeRestWeeks));
+    const held = c.all > 0 && c.ours === c.all;
+    campaignLog('aliens', 'The Swarm\'s surge for ' + reg.name + ' is over (' + plural(run.ships || 0, 'body', 'bodies') + ' sent in ' + plural(run.sent, 'week') + '): ' + (held ? 'we still hold every place there.' : (c.ours === 0 ? 'it has driven us out.' : 'we no longer hold every place there.')));
+    if (held && run.sent > 0 && typeof dispatchAdd === 'function') dispatchAdd('brief.perf.swarmSurgeSpent', { ao: reg.name }, 'map');
+  }
+}
+// For the checks and the screens.
+function swarmSurgeSummary() {
+  if (!campaign || !campaign.swarm) return null;
+  const g = swarmSurgeState();
+  return { on: swarmSurgeOn(), red: Object.assign({}, g.red), runs: copyJson(g.runs), rest: Object.assign({}, g.rest), count: g.count || 0 };
 }
 // =====================================================================
 // 5z (continued). (v67, plan notes/plans/shipyards/resource-signals.md, approved by Alex 2026-10-29) THE SUPPLY RETURN AND BERTH PAIRING.
@@ -92043,7 +92393,7 @@ function closeKeepCanvas(canvas, key, meta) {
 // (CLOSE_LOOK.keepDrawn). what: everything the picture is drawn from, as text (the art, the design, the size, the livery). It is filed under that and
 // the build's fingerprint (CLOSE_BUILD_PRINT, made by tools/build.js from every source file), so a picture drawn by older art is never read back.
 // cb(pic): the same { canvas, ... } as make() gives (read back: a fresh canvas with the kept measurements), or null when it could not be drawn.
-const CLOSE_BUILD_PRINT = '703aac6343a5';
+const CLOSE_BUILD_PRINT = 'e73833b64f30';
 function closeKeptPicture(what, make, cb) {
   const fresh = function (key) {
     let pic = null;
@@ -98859,7 +99209,7 @@ function feedbackScreenWords() {
 // Everything the game adds to a note by itself. Each line is a short label and a value.
 function feedbackContext() {
   const c = {};
-  c.build = typeof GAME_VERSION !== 'undefined' ? GAME_VERSION : 'v354.0';
+  c.build = typeof GAME_VERSION !== 'undefined' ? GAME_VERSION : 'v356.0';
   c.where = feedbackScreenWords();
   if (typeof campaign !== 'undefined' && campaign && typeof gameModeNow === 'function' && gameModeNow() === 'campaign') {
     c.warWeek = Math.floor(campaign.week || 0);
@@ -101862,8 +102212,8 @@ function cmRenderPlaceCard(id, live) {
       (f.alloysNow > 0 ? '<dt>Alloys to us now</dt><dd>' + fmtWhole(Math.round(f.alloysNow)) + ' a week</dd>' : '') + (f.lab ? '<dt>Research</dt><dd>' + esc(researchLabRpText(f.loc.id)) + '</dd>' : '') : '') +
     cmKeptRowHtml(id) +   // (v333.0) exactly how many ships its docks keep in play; the breakdown in its tooltip (06f2c)
     cmPopCardHtml(id, owner, live) +   // (v27.1, D3 and D4) its population, and a development site's research
-    (f && f.nest && swarmNestLine(id) ? '<dt>Nest</dt><dd title="A Swarm nest hatches small ships first and bigger ones as it ages">' + esc(swarmNestLine(id).replace(/^nest /, '')) + '</dd>' : '') +   // (v53, 06q)
-    '<dt>' + esc(f && f.nest ? 'Swarm nest' : sti.name) + '</dt><dd>' + esc(cmStationWords(sti)) + '</dd><dt>Worth</dt><dd>' + plural(p.value, 'place point') + '</dd>' +
+    (f && f.nest && swarmNestLine(id) ? '<dt>Nest</dt><dd title="A Swarm nest grows a tier as it ages: more infestation to burn out, more ships fed, bigger bodies launched">' + esc(swarmNestLine(id).replace(/^nest /, '')) + '</dd>' : '') +   // (v53, 06q; v352.4: with the nest tiers the Nest line says it all, so the "Swarm nest: hull 0%" row below is left out)
+    (f && f.nest && typeof swarmNestCardWords === 'function' && swarmNestCardWords(id) ? '' : '<dt>' + esc(f && f.nest ? 'Swarm nest' : sti.name) + '</dt><dd>' + esc(cmStationWords(sti)) + '</dd>') + '<dt>Worth</dt><dd>' + plural(p.value, 'place point') + '</dd>' +
     '<dt>' + (live ? 'Inside its circle' : 'At it') + '</dt><dd><span class="us-t">' + n[0] + ' ours</span> &middot; <span class="them-t">' + n[1] + ' theirs</span></dd>' +
     '<dt>Held (war weeks)</dt><dd>ours ' + (campaign.stats.placeWeeks[id] ? campaign.stats.placeWeeks[id][0].toFixed(1) : '0.0') + ' &middot; theirs ' + (campaign.stats.placeWeeks[id] ? campaign.stats.placeWeeks[id][1].toFixed(1) : '0.0') + '</dd></dl>';
   if (live && campaignBattleActive) {
@@ -102468,6 +102818,7 @@ function cmPopCardHtml(locId, owner, live) {
   const col = F.side === 0 ? 'var(--friendly)' : (F.side === 1 ? 'var(--alien)' : 'var(--map-dim)');
   const icon = F.side === 0 && F.kind !== 'earth' && typeof ShipIcons !== 'undefined' && ShipIcons.placeHtml ? '<span style="color:' + col + ';display:inline-flex">' + ShipIcons.placeHtml(F.kind === 'colony' ? 'colony' : 'station', F.tier, F.focus ? DEV_FOCUS_BADGE[F.focus] : null, 36) + '</span>'   // (v61) the art thread's icon
     : '<svg viewBox="-17 -22 34 25" width="40" height="29" aria-hidden="true">' + cmTierPicSvg(F.kind, F.tier, 0, 0, col, 1) + '</svg>';
+  if (F.side === 1 && typeof swarmNestCardWords === 'function' && swarmNestCardWords(locId)) return h;   // (v352.4) a Swarm nest with a tier of its own (06q4) shows that, in its Nest line: no second "tier" from our own development ladder
   if (F.title) h += '<dt>Name</dt><dd><b>' + esc(F.title) + '</b></dd>';                                     // (v61, s4k) its proper name and tier word
   h += '<dt>Development</dt><dd class="cm-devdd">' + icon + '<span>' +
     '<b>Tier ' + (live ? F.tier : cmNumH('tier:' + locId, F.tier)) + '</b> of ' + F.max + ', ' + esc(F.side === 0 || F.kind === 'earth' ? F.tierName.toLowerCase() : CM_DEV_KIND_WORDS[F.kind].toLowerCase()) +
@@ -102680,6 +103031,12 @@ const DISPATCH_LINES = {
   'brief.enemy.hiveStirs':     { kind: 'enemy', crit: true,  from: 'Naval Intelligence',  pop: 'Heavier Swarm waves expected', title: 'The hive stirs',          text: 'The hive stirs. Intercepts show the Swarm\'s nests working harder. Expect heavier waves for a while.' },
   'brief.enemy.nestsSpread':   { kind: 'enemy', crit: false, from: 'Deep Space Watch',    title: 'Swarm nests spread',      text: 'Swarm nest ships have settled {places}. New nests hatch small craft first and bigger ones as they grow.{all}' },
   // (v352.0, 06q3) the Swarm's opening: places turning red. The big names get a red Dispatch of their own (the watch's own "The aliens have taken ..." line tells the rest).
+  'brief.enemy.swarmNewSize':  { kind: 'enemy', crit: true,  from: 'Deep Space Watch',    pop: 'Bigger Swarm bodies sighted', title: 'The Swarm sends {size}-size bodies', text: 'A pack of {n} Swarm bodies of {size} size has come out of {from} and is bound for {place}. We have not met bodies of this size before. Expect more of them from now on.' },
+  'brief.enemy.swarmNewBody':  { kind: 'enemy', crit: true,  from: 'Deep Space Watch',    pop: 'A new kind of Swarm body sighted', title: 'A new {size}-size body', text: 'A pack of {n} Swarm bodies of a kind we have not met, of {size} size, has come out of {from} and is bound for {place}.' },
+  'brief.enemy.nestGrows':     { kind: 'enemy', crit: false, from: 'Deep Space Watch',    title: '{place}: their growth is now a {tier}', text: 'The Swarm\'s growth at {place} has become a {tier}. It holds more growth to burn out, it feeds more bodies, and it launches up to {size}.' },   // (v352.4, 06q4 swarmTiersWeek: a nest in our sight grew a tier)
+  'brief.enemy.nestsGrow':     { kind: 'enemy', crit: false, from: 'Deep Space Watch',    title: 'Nests in our sight have grown', text: 'The Swarm\'s growth at {place} has become a {tier} at each place. Each holds more growth to burn out, feeds more bodies, and launches up to {size}.' },
+  'brief.enemy.swarmSurge':    { kind: 'enemy', crit: true,  from: 'Deep Space Watch',    pop: 'The Swarm strikes back at {ao}', title: 'The Swarm strikes back at {ao}', text: 'We hold all of {ao}, and the Swarm wants it back. Packs of its bodies are coming out of {from} for {place}. Expect more of them for about {weeks} weeks.' },   // (v352.5, 06q7)
+  'brief.perf.swarmSurgeSpent': { kind: 'perf', crit: false, from: 'Deep Space Watch',    title: 'The Swarm\'s surge at {ao} is spent', text: 'The Swarm has stopped throwing bodies at {ao}. Every place there is still ours.' },
   'brief.enemy.placeRedBig':   { kind: 'enemy', crit: true,  from: 'Deep Space Watch',    pop: '{place} has turned red', title: '{place} is the Swarm\'s', text: 'A Swarm colony ship has landed at {place} ({area}). A nest is growing there now: weak and small for the present, and bigger with every month it is left alone.' },
   'brief.enemy.freshBrood':    { kind: 'enemy', crit: true,  from: 'Deep Watch, Kuiper',  pop: 'New Swarm brood at {where}', title: 'A new brood arrives',     text: 'A fresh brood has gathered at {where}. It will join their next push.' },
   'brief.enemy.earlyDesign':   { kind: 'enemy', crit: false, from: 'Naval Intelligence',  pop: 'New Swarm ship type, early', title: 'A new Swarm body, early', text: 'The Swarm is hatching a new kind of body sooner than we expected.' },
@@ -109512,6 +109869,7 @@ if (typeof DISPATCH_LINES !== 'undefined') {
 //     officers  week 14                                            front     the front moving to a new region (or week 16)
 //     growth    (Swarm only) a Swarm corvette or bigger met (or week 20)
 //     (v348.3, Swarm only, Section T's field notes) fight (tactics) week 4, nests (burning out a nest) week 9, organs week 13
+//     (v352.4, Swarm only) tiers (On Nests: the seven sizes of nest) week 17, in a war whose nests have tiers
 //   A new briefing shows Section T's card at the top of the screen (the one notice card the Intel tab has, 30c stCardNext) and writes one Dispatch from
 //   its speaker (with their face). Nothing pauses. All of them are kept under the Intel tab, Briefings, to read again.
 //   WHERE IT IS KEPT. campaign.briefs = { start, last, got: { id: war week }, read: { id: true } }, saved with the war; a new war starts with none.
@@ -109563,6 +109921,7 @@ const BRIEF_DUE = {
   fight: function (B, w) { return w >= 4; },     // (v348.3) Section T's Swarm field notes
   nests: function (B, w) { return w >= 9; },
   organs: function (B, w) { return w >= 13; },
+  tiers: function (B, w) { return typeof swarmTiersOn === 'function' && swarmTiersOn() && w >= 17; },   // (v352.4) On Nests: only in a war whose nests have tiers (06q4)
   growth: function (B, w) { if (w >= 20) return true; const F = briefFiles(); return w >= 8 && Object.keys(F).some(function (f) { const t = typeof typeIndexById === 'function' ? briefTypeOfFamily(f) : -1; return t >= 0 && typeof devClassOfType === 'function' && berthRank(devClassOfType(t)) >= 1; }); }
 };
 // The biggest hull class our side can build now (its rank: small craft 0, corvette 1, frigate 2 ...), from the hulls research has opened
@@ -109763,6 +110122,7 @@ function briefPlateHtml(r, f) {
     if (g === 'fight') return brPlateFight();
     if (g === 'nests') return brPlateNests();
     if (g === 'organs') return brPlateOrgans();
+    if (g === 'tiers') return brPlateTiers();
   } catch (e) { return ''; }
   return '';
 }
@@ -110152,6 +110512,24 @@ function brPlateNests() {
   b += brText(30, 256, 'leave, and it soon grows back', { s: 10.5, c: BRC.dim });
   b += brText(400, 60, 'Heat and blast', { s: 11, w: 700 }) + brText(400, 76, 'burn it much faster', { s: 11 });
   return brSvg(560, 262, b, 'A nest burns down while our ships stay inside, and grows back if they leave');
+}
+// (v352.4) The seven sizes of nest (06q4 SWARM_TIER_NAMES): a mound each, bigger to the right, with the hull size it launches (06q swarmNestNeedWeeks).
+// The mounds' heights are a picture, not a scale (an enemy paper carries no numbers).
+function brPlateTiers() {
+  let b = '';
+  const n = SWARM_TIER_COUNT, x0 = 16, step = 78, base = 170, sizes = berthClassIds().filter(function (c) { return berthRank(c) >= berthRank('small'); });
+  b += '<path d="M8 ' + base + 'H' + (x0 + n * step) + '" stroke="' + BRC.faint + '" stroke-width="1.5"/>';
+  for (let k = 1; k <= n; k++) {
+    const cx = x0 + (k - 0.5) * step, h = 12 + (k - 1) * 20, w = 16 + (k - 1) * 8.5;
+    b += '<path d="M' + (cx - w / 2) + ' ' + base + 'Q' + cx + ' ' + (base - h * 2) + ' ' + (cx + w / 2) + ' ' + base + 'Z" fill="#8fbf4f" opacity="' + (0.45 + 0.07 * k).toFixed(2) + '"/>';
+    const words = SWARM_TIER_NAMES[k].toUpperCase().split(' ');
+    words.forEach(function (wd, i) { b += brText(cx, base + 18 + i * 12, wd, { s: 9.5, w: 700, a: 'middle' }); });
+    const cls = sizes[k - 1];
+    if (cls) b += brText(cx, base + 50, swarmClassPlural(cls), { s: 9, c: BRC.theirs, a: 'middle' });
+  }
+  b += brText(x0, 20, 'YOUNG', { s: 10.5, c: BRC.dim }) + brText(x0 + n * step, 20, 'OLD', { s: 10.5, c: BRC.dim, a: 'end' }) + brArrow(x0 + 50, 16, x0 + n * step - 34, 16, BRC.dim);
+  b += brText(x0 + n * step / 2, base + 68, 'the biggest bodies each one launches', { s: 9.5, c: BRC.dim, a: 'middle' });
+  return brSvg(x0 * 2 + n * step, base + 76, b, 'Seven sizes of nest, from the spore bed to the cortex hive, each bigger than the last');
 }
 // (v348.3) The organs Section T has met: one card each, with a simple sign
 function brPlateOrgans() {
@@ -123333,9 +123711,14 @@ function passNumbersV3(L, a) {
   const res = a.resources;
   for (let i = 0; i < hl.frames.length; i++) { const e = hl.frames[i]; if (!e.frame) continue; const f = FRAME_V3_BY_ID[e.frame]; mx += f.mass * (e.x + f.w / 2); my += f.mass * (e.y + f.h / 2); }
   const trackCost = { passage: MODULE_BY_ID.passage.cost, conduit: MODULE_BY_ID.conduit.cost, hoist: MODULE_BY_ID.hoist.cost, fuelline: MODULE_BY_ID.fuelline.cost };
-  let trackSquares = 0;
+  // trackSquares counts LINE PIECES (a square carrying a passage and a conduit is two pieces: each costs and has hit points). lineOnly counts the
+  // SQUARES that lines take up: a square is counted once however many lines share it, and not at all when the line runs through a part (a hatch, a
+  // bulkhead) whose square is already counted as the part's. (v356.0, Alex 29 Nov 2026: the Squares row once added line pieces to parts, so a full
+  // ship could read "250 / 246, -4 free"; no square was really over the frame.)
+  let trackSquares = 0, lineOnly = 0;
   for (let k = 0; k < L.N; k++) {
     const t = L.cellTrack[k]; if (!t) continue;
+    if (L.cellPart[k] < 0) lineOnly++;
     for (let b = 0; b < TRACK_NAMES.length; b++) if (t & (1 << b)) { cost += trackCost[TRACK_NAMES[b]]; hp += PART_RULES.hpPerSquare; trackSquares++; }
   }
   const counts = {};
@@ -123381,7 +123764,7 @@ function passNumbersV3(L, a) {
     for (let q = 0; q < fparts.length; q++) { const adv = fparts[q].s ? fparts[q].s.advanced : null; if (adv) for (const r in adv) if (adv[r] > 0) { fighterAdv[r] = (fighterAdv[r] || 0) + adv[r]; fighterPartsAdv[r] = (fighterPartsAdv[r] || 0) + adv[r]; } }
   }
   a.fighterAdvanced = fighterAdv; a.fighterPartsAdv = fighterPartsAdv;
-  a.partCounts = counts; a.squares = squares; a.trackSquares = trackSquares;
+  a.partCounts = counts; a.squares = squares; a.trackSquares = trackSquares; a.lineSquares = lineOnly;
   if (massProd) res.alloys = Math.max(1, Math.ceil(res.alloys * mp.alloys - 1e-9));   // (v68) Mass production: the whole small hull at x0.8
   a.massProd = massProd ? { alloys: mp.alloys, time: mp.time } : null;
   const xc = mass > 0 ? mx / mass : W / 2, yc = mass > 0 ? my / mass : H / 2;
@@ -123561,7 +123944,7 @@ function passNumbersV3(L, a) {
   // the summary: what the battle and the campaign read (schema.md section 5)
   a.summary = {
     v: 3, hull: hl.hull.id, hullName: hl.hull.name, sizeClass: hl.cls.id, sizeRank: hl.cls.rank, berth: { cls: hl.cls.id, tonnage: tonnage }, exempt: !!a.exempt, crewRules: !!(a.exempt && a.crewRules),
-    grid: [W, H], squares: { frame: L.frameSquares, edge: a.edgeSquares || 0, parts: squares, tracks: trackSquares, free: L.frameSquares - squares - trackSquares, freed: (L.d.freed || []).length / 2 },
+    grid: [W, H], squares: { frame: L.frameSquares, edge: a.edgeSquares || 0, parts: squares, tracks: a.lineSquares, trackPieces: trackSquares, free: L.frameSquares - squares - a.lineSquares, freed: (L.d.freed || []).length / 2 },
     mass: a.mass, tonnage: tonnage, hp: a.hp, structure: a.structure, cost: a.cost, resources: { alloys: res.alloys, iridium: res.iridium, helium3: res.helium3, rareEarths: roundTo(res.rareEarths, 2), fissiles: roundTo(res.fissiles, 2), antimatter: roundTo(res.antimatter || 0, 2) },
     centre: a.centre, thrustLine: bal.thrustLine, balance: { score: bal.balance, offset: bal.offset, torque: bal.torque, rcsShare: bal.rcsShare, rcsBonus: bal.rcsBonus, rcsBonusFull: bal.rcsBonusFull, turnMul: bal.turnMul, turnLossMul: bal.turnLossMul, accelMul: bal.accelMul },
     drives: drives, rcs: rcs, thrust: a.thrust, rcsThrust: roundTo(rcs.reduce(function (s, r) { return s + (r.working ? r.push : 0); }, 0), 1), speed: a.speed, turnRate: a.turnRate, accelTime: roundTo(standIn.accelTime / Math.max(0.1, bal.accelMul) / shipMul(a, 'accel'), 2),
@@ -125417,8 +125800,37 @@ function b2SavedFamilies() {
 function b2Examples() {
   const out = [];
   const lists = [typeof DESIGN_EXAMPLES_V3 !== 'undefined' ? DESIGN_EXAMPLES_V3 : [], typeof STOCK_DESIGNS_V3 !== 'undefined' && Array.isArray(STOCK_DESIGNS_V3) ? STOCK_DESIGNS_V3 : []];
-  for (let l = 0; l < lists.length; l++) for (let k = 0; k < lists[l].length; k++) { const e = lists[l][k]; if (l === 1 && !b2.unlockAll) continue; if (e && e.design && e.design.v === 3) out.push({ name: e.name, note: e.note || '', design: e.design, stock: l === 1 }); }
+  for (let l = 0; l < lists.length; l++) for (let k = 0; k < lists[l].length; k++) {
+    const e = lists[l][k]; if (l === 1 && !b2.unlockAll) continue;
+    if (l === 0 && e && b2ExampleGone(e.name)) continue;   // (v355.0) an example the player deleted from this war's list
+    if (e && e.design && e.design.v === 3) out.push({ name: e.name, note: e.note || '', design: e.design, stock: l === 1 });
+  }
   return out;
+}
+// ---------------------------------------------------------------------
+// (v355.0, Alex 29 Nov: "make the skiff and kestrel default designs be deletable from a campaign's designs list")
+// DELETING AN EXAMPLE. The Skiff and the Kestrel (35d-3 DESIGN_EXAMPLES_V3) are the Bureau's two worked examples: starting points to copy, not ship
+// types. No yard builds them, no ship flies them and the AI never reads them, so deleting one only takes it off the list. Before v355.0 their rows had
+// no delete button at all (only saved designs had Delete..., and stock designs Hide). Now, in a war, each example row has a Delete button; the war
+// remembers which examples are gone (campaign.v3.examplesGone, a list of names, kept in the save), so a new war lists them again. A line under the
+// list brings them back. Outside a war (the main menu's design library, the Proving Ground) the examples always show: there is no war to remember it.
+// The tests still read DESIGN_EXAMPLES_V3 itself, which never changes.
+// ---------------------------------------------------------------------
+function b2ExamplesCanDelete() { return !b2InLibrary() && typeof campaign !== 'undefined' && !!campaign && !!campaign.v3; }
+function b2ExamplesGoneList() { return b2ExamplesCanDelete() && Array.isArray(campaign.v3.examplesGone) ? campaign.v3.examplesGone : []; }
+function b2ExampleGone(name) { const l = String(name).toLowerCase(); return b2ExamplesGoneList().some(function (n) { return String(n).toLowerCase() === l; }); }
+// Takes an example off this war's list (gone = true) or puts it back (gone = false). Returns the words for the message bar.
+function b2SetExampleGone(name, gone) {
+  if (!b2ExamplesCanDelete()) return '';
+  const l = String(name).toLowerCase(), list = b2ExamplesGoneList().filter(function (n) { return String(n).toLowerCase() !== l; });
+  if (gone) list.push(String(name));
+  campaign.v3.examplesGone = list;
+  return gone ? 'Deleted the ' + name + ' example from this war\'s designs list. It was only a starting point: no ship or yard used it. (A new war lists it again.)'
+    : 'The ' + name + ' example is back in the designs list.';
+}
+function b2ExampleAskHtml(name) {
+  return '<div class="dlfedit b2del"><span>Delete the ' + esc(name) + ' example from this war\'s designs list? It is only a starting point to copy: no ship or yard uses it.</span><span class="dlfpick">' +
+    '<button type="button" data-ddel="xdel" data-dex="' + esc(name) + '">Delete it</button><button type="button" data-ddel="cancel">Cancel</button></span></div>';
 }
 // (v104.5, section 10h2) The list has the shared design list toolbar: search, show yours / stock, sizes, group (size, weapon, folder) and sort.
 function b2RenderDesigns() {
@@ -125430,7 +125842,10 @@ function b2RenderDesigns() {
     const e = ex[k], hd = HULL_BY_ID[e.design.hull];
     items.push({ key: 'x' + k, name: e.name, family: e.name, hull: e.design.hull, kind: e.stock ? 'stock' : 'example', at: -1, tons: 0, speed: 0, hp: 0, active: false, design: e.design,
       html: function () {
-        return '<div class="dl dl-1" data-example="' + k + '"><div class="dn"><b class="ty">' + esc(e.name) + '</b><small>' + esc(hd ? hd.name : e.design.hull) + (e.note ? ' · ' + esc(e.note) : '') + dlFolderTag(e.name) + '</small></div><span class="stamp grey">' + (e.stock ? 'Stock' : 'Example') + '</span>' + (e.design.jumps === FUEL_RULES.localJumps ? '<span class="stamp local">Local</span>' : '') + '</div>';
+        const del = !e.stock && b2ExamplesCanDelete();   // (v355.0) an example can be deleted from a war's list
+        return '<div class="dl dl-1" data-example="' + k + '"><div class="dn"><b class="ty">' + esc(e.name) + '</b><small>' + esc(hd ? hd.name : e.design.hull) + (e.note ? ' · ' + esc(e.note) : '') + dlFolderTag(e.name) + '</small></div><span class="stamp grey">' + (e.stock ? 'Stock' : 'Example') + '</span>' + (e.design.jumps === FUEL_RULES.localJumps ? '<span class="stamp local">Local</span>' : '') +
+          (del ? '<button class="btn b2xdel" type="button" data-ddel="xask" data-dex="' + esc(e.name) + '" title="Delete the ' + esc(e.name) + ' example from this war\'s designs list">Delete</button>' : '') + '</div>' +
+          (del && b2.delAsk === 'x:' + e.name ? b2ExampleAskHtml(e.name) : '');
       } });
   }
   const fams = b2SavedFamilies();
@@ -125450,6 +125865,8 @@ function b2RenderDesigns() {
     if (g.shut) continue;
     for (const it of g.items) { h += it.html(); if (dlEditing('designs', it.family)) h += dlFolderEditHtml('designs', it.family); }
   }
+  const gone = b2ExamplesGoneList();   // (v355.0) the examples deleted from this war's list, with a way back
+  if (gone.length) h += '<div class="fresh">' + (gone.length === 1 ? 'The ' + esc(gone[0]) + ' example was' : 'The ' + gone.map(esc).join(' and ') + ' examples were') + ' deleted from this war\'s list. <button class="btn" type="button" data-ddel="xback" title="Put the deleted examples back in the list">Bring back</button></div>';
   const old = SHIP_TYPES.filter(function (r) { return r.design && r.design.v !== 3; }).length;
   if (old > 0) h += '<div class="fresh">' + b2Plural(old, 'older design', 'older designs') + ' (the v20 Bureau) cannot be opened here: switch the design model to 1 in the Rules to edit them.</div>';
   b2El('b2Dlist').innerHTML = h;
@@ -125552,6 +125969,13 @@ function b2DeleteClick(t) {
   else if (act === 'lib') b2.delLib = b2.delLib === false;
   else if (act === 'one' || act === 'all') { b2.msg = b2DeleteDesign(id, act === 'all', b2.delLib !== false || b2InLibrary()); b2.msgBad = false; b2.delAsk = ''; b2RenderMsg(); b2RenderHead(); }
   else if (act === 'hide') { const r = SHIP_TYPES[typeIndexById(id)]; if (r) dlSetHidden(designFamily(r), !dlIsHidden(designFamily(r))); }
+  else if (act === 'xask') { const k = 'x:' + (t.dataset.dex || ''); b2.delAsk = b2.delAsk === k ? '' : k; }   // (v355.0) delete an example: ask first
+  else if (act === 'xdel' || act === 'xback') {
+    const names = act === 'xdel' ? [t.dataset.dex || ''] : b2ExamplesGoneList().slice();
+    let words = ''; for (const n of names) if (n) words = b2SetExampleGone(n, act === 'xdel');
+    if (act === 'xback' && names.length > 1) words = 'The deleted examples are back in the designs list.';
+    b2.msg = words; b2.msgBad = false; b2.delAsk = ''; b2RenderMsg();
+  }
   b2RenderDesigns();
 }
 // Loads a design into the sheet. base = what the version compare measures against ({ d, label }) or null.
@@ -131505,7 +131929,7 @@ BUREAU2_SCREEN_API.testRange = { run: testRangeRun, state: testRange, plan: func
 //   adopted habits come along in its copy code and into every new campaign. A doctrine changed in the Bureau after the save updates the plan's copy.
 //   DOCTRINE TEMPLATES (LIBRARY.templates: [{ name, doctrine, savedAt }]) live here too, so they carry over as well. A plan from before v37 has no doctrine: Auto.
 // =====================================================================
-const GAME_VERSION = 'v354.0';                    // the game version written on every saved plan ((v198.0) the build fills it in from the file name)
+const GAME_VERSION = 'v356.0';                    // the game version written on every saved plan ((v198.0) the build fills it in from the file name)
 const LIBRARY_KEY = 'engineersWar.library';
 const LIBRARY_FORMAT = 1;
 const LIBRARY_CODE_SHIP = 'EW-SHIP-1:', LIBRARY_CODE_LIB = 'EW-LIB-1:';
