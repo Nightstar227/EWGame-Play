@@ -4588,7 +4588,7 @@ html.ew-phone-ui #stCard .st-card-k { font-size: 11px; }
     <section class="panel hidden" id="mmPanel" data-mat="screen small"><div class="panel-head" id="mmPanelHead"></div><div class="panel-body" id="mmPanelBody"></div></section>
     <input type="file" id="mmFile" accept=".json,application/json,text/plain" class="hidden">
   </div>
-  <div class="mm-version" title="The version of the game you are playing">Version v365.0</div>
+  <div class="mm-version" title="The version of the game you are playing">Version v371.0</div>
 </div>
 
 <!-- (v31 A2, section 7l) the end of the war: the game-over screen (Earth's people are gone) or the victory screen (the aliens' home secured). It lies over
@@ -5264,6 +5264,13 @@ html.ew-phone-ui #stCard .st-card-k { font-size: 11px; }
                  D.titan: the titans' locked super parts, p.kind = the part's job
                  (v1.6, 10 Nov 2026) D.pulse: the pulse drives (plate, rams, feed)
                  (v1.7, 10 Nov 2026) D.pulsef: the fusion pulse drives
+                 (v1.8, 1 Dec 2026, game v367.0) every part its own picture: the coilgun as a
+                 family (p.fam 'coil') that keeps its role's shape; launcher kinds 'rack'
+                 and 'rail' and p.missile (the missile's shape and warhead words); emitter
+                 p.wave 'visible', p.lens 'medium', p.beam 'pulse'; D.sensor 'drone', D.ecm,
+                 D.rocket 'torch', D.plate 'iridium'/'crystal'/'phase', D.reactor 'bio'/'nova'/
+                 'twin', D.medward 'vat'/'gene', D.gravlance, D.lightlance, D.kisstorp,
+                 D.choirlink, D.crossdrive, D.afterimage (see the v1.8 block near the end)
      base        the plate every part sits on (and the grime on Workhorse)
      hullSVG     the frame's squares, engine bells and livery (Workhorse),
                  with the outer hull (shellSVG) round them
@@ -5409,11 +5416,50 @@ html.ew-phone-ui #stCard .st-card-k { font-size: 11px; }
 
   /* ================= drawing: one function per kind ================= */
   var D = {};
-  /* guns face right. role: rep / can / cul / car / coil */
+  /* (v1.8, 1 Dec 2026, game v367.0) THE COILGUN BY ROLE. Every coilgun reads at a glance as magnetic, whatever its role: a capacitor
+     block on the breech with violet charge lamps, and a barrel that is an open track of two rails wound with violet coils, the slug path
+     dotted between them. The role gives the shape, as it does for the chemical gun:
+       Repeater:  three short coil tracks side by side, a feed drum behind them
+       Cannon:    one track, five coils
+       Culverin:  one long thin track, many thin coils, two cradles holding it
+       Carronade: a short fat track, three heavy coils and a wide flared muzzle ring */
+  function coilBarrels(p, s, role, bx, tip, H, cy, hx, hy, hw, hh) {
+    var o = '', i, k, coil = '#9E80F2', path = '#E8DEFF';
+    /* the capacitor block on the breech: cells in a row with their charge lamps */
+    var nc = Math.max(2, Math.min(4, Math.round(hh / s))), ch = hh * .7 / nc;
+    for (i = 0; i < nc; i++) { var cy0 = hy + hh * .15 + i * hh * .7 / nc; o += R(hx + hw * .55, cy0 + ch * .1, hw * .32, ch * .8, P.k === 'blue' ? P.plate : '#2E2A3A', P.edge, .6) + R(hx + hw * .62, cy0 + ch * .35, Math.max(1, hw * .08), ch * .3, coil); }
+    function track(y, gap, rt, x0, x1, n, cw, ext) {
+      var t = R(x0, y - gap - rt, x1 - x0, rt, P.hi, P.edge, .6) + R(x0, y + gap, x1 - x0, rt, P.hi, P.edge, .6);
+      for (var j = 0; j < n; j++) { var cx = x0 + (x1 - x0) * (n === 1 ? .5 : .06 + j * .86 / (n - 1)) - cw / 2; t += R(cx, y - gap - rt - ext, cw, (gap + rt + ext) * 2, coil, P.edge, .6, ' opacity=".92"') + L(cx + cw * .5, y - gap - rt - ext, cx + cw * .5, y + gap + rt + ext, P.edge, .4, ' opacity=".5"'); }
+      return t + L(x0, y, x1, y, path, Math.max(.8, gap * .35), ' stroke-dasharray="2 3" opacity=".75"');
+    }
+    if (role === 'rep') {
+      var nb = 3, span = H * .62;
+      o += PG(oct(bx + s * .15, cy, Math.min(span * .38, s * 1.1)), P.plate2, P.edge, 1) + PG(oct(bx + s * .15, cy, Math.min(span * .2, s * .6)), P.deep, P.seam, .7);   /* the feed drum */
+      for (k = 0; k < nb; k++) { var yy = cy - span / 2 + span * (k + .5) / nb, g = span / nb * .14; o += track(yy, g, Math.max(1, span / nb * .1), bx + s * .5, tip, 3, Math.max(1.2, s * .2), span / nb * .08); }
+      o += R(bx + s * .5, cy - span / 2 - 1.5, s * .3, span + 3, P.plate2, P.edge, .8);
+    } else if (role === 'cul') {
+      var gc = H * .09, rtc = Math.max(1.2, H * .06), nn = Math.max(6, Math.round((tip - bx) / (s * .9)));
+      o += track(cy, gc, rtc, bx, tip, nn, Math.max(1, s * .16), H * .05);
+      [.3, .7].forEach(function (f) { var x = bx + (tip - bx) * f; o += PG([[x - s * .3, cy - gc - rtc - H * .12], [x + s * .3, cy - gc - rtc - H * .12], [x + s * .2, cy + gc + rtc + H * .12], [x - s * .2, cy + gc + rtc + H * .12]], 'none', P.seam, .9); });
+    } else if (role === 'car') {
+      var gk = H * .2, rtk = Math.max(2, H * .12), ktip = bx + (tip - bx) * .82;
+      o += track(cy, gk, rtk, bx, ktip, 3, Math.max(2, s * .5), H * .07);
+      o += PG([[ktip, cy - gk - rtk], [tip, cy - gk - rtk - H * .1], [tip, cy + gk + rtk + H * .1], [ktip, cy + gk + rtk]], P.plate2, P.edge, 1);   /* the flared muzzle ring */
+      o += R(tip - s * .3, cy - gk * .7, s * .3, gk * 1.4, P.deep);
+    } else {
+      var gg = H * .16, rtt = Math.max(1.6, H * .1);
+      o += track(cy, gg, rtt, bx, tip, 5, s * .28, 2);
+    }
+    return o;
+  }
+  /* guns face right. role: rep / can / cul / car. p.fam: the family when it is not the chemical gun: 'coil', 'rail', 'plasma'.
+     (v1.8) the coilgun is a family like the others and keeps its role's shape; an old picture's role 'coil' reads as a coil cannon */
   D.gun = function (p, s) {
-    var W = p.w * s, H = p.h * s, cy = H / 2, o = p.nobase ? '' : base('wpn', W, H), role = p.role;
-    var hw = W * ({ rep:.5, can:.44, cul:.3, car:.5, coil:.34 })[role];
-    var hh = H * ({ rep:.84, can:.78, cul:.72, car:.84, coil:.7 })[role];
+    if (p.role === 'coil') p = Object.assign({}, p, { role: 'can', fam: 'coil' });
+    var W = p.w * s, H = p.h * s, cy = H / 2, o = p.nobase ? '' : base('wpn', W, H), role = p.role || 'can';
+    var hw = W * ({ rep:.5, can:.44, cul:.3, car:.5 })[role] * (p.fam === 'coil' ? .8 : 1);
+    var hh = H * ({ rep:.84, can:.78, cul:.72, car:.84 })[role] * (p.fam === 'coil' ? .9 : 1);
     var hx = W * 0.07, hy = cy - hh / 2;
     /* breech housing */
     o += PG(chamf(hx, hy, hw, hh, Math.min(hh, hw) * 0.16), P.plate2, P.edge, 1);
@@ -5421,6 +5467,7 @@ html.ew-phone-ui #stCard .st-card-k { font-size: 11px; }
     for (var i = 1; i < 4; i++) o += L(hx + hw * (.6 + i * .09), hy + hh * .2, hx + hw * (.6 + i * .09), hy + hh * .8, P.seam, 1);
     o += rivets(hx, hy, hw, hh, 3);
     var bx = hx + hw, tip = W - s * 0.15;
+    if (p.fam === 'coil') return o + coilBarrels(p, s, role, bx, tip, H, cy, hx, hy, hw, hh);
     if (p.fam === 'rail') {
       /* (v1.2, Tier 3) railgun: two heavy straight rails out to the muzzle, the armature sitting at the breech, capacitor feeds
          clamped along the rails, and the slug path between them. Carronade = short fat rails, Culverin (Sniper rail) = long thin ones */
@@ -5452,11 +5499,6 @@ html.ew-phone-ui #stCard .st-card-k { font-size: 11px; }
       for (i = 0; i < n; i++) { var yy = cy - span / 2 + span * (i + .5) / n; o += R(bx, yy - bt / 2, tip - bx, bt, P.hi, P.edge, 0.6); }
       o += R(bx + (tip - bx) * .32, cy - span / 2 - 2, s * .45, span + 4, P.plate2, P.edge, 1);
       o += R(tip - s * .5, cy - span / 2 - 1.5, s * .3, span + 3, P.plate2, P.edge, 1);
-    } else if (role === 'coil') {
-      var gap = H * .16, rt = Math.max(1.6, H * .1);
-      o += R(bx, cy - gap - rt, tip - bx, rt, P.hi, P.edge, .6) + R(bx, cy + gap, tip - bx, rt, P.hi, P.edge, .6);
-      for (i = 0; i < 5; i++) { var cx = bx + (tip - bx) * (.12 + i * .19); o += R(cx, cy - gap - rt - 2, s * .28, gap * 2 + rt * 2 + 4, '#9E80F2', P.edge, .6, ' opacity=".9"'); }
-      o += L(bx, cy, tip, cy, '#E8DEFF', 1, ' stroke-dasharray="2 3" opacity=".7"');
     } else {
       var bt2 = H * ({ can:.2, cul:.13, car:.36 })[role], btip = role === 'car' ? W * .86 : tip;
       if (role === 'car') {
@@ -5479,8 +5521,20 @@ html.ew-phone-ui #stCard .st-card-k { font-size: 11px; }
     for (var i = -2; i < (w + h) / 4; i++) o += L(x + i * 5, y + h, x + i * 5 + h, y, '#EF7F22', 2, ' opacity=".75"');
     return o + '</g>';
   }
+  /* missile launchers: p.kind 'std' / 'rapid' / 'torp' / (v1.8) 'rack' / 'rail'; p.missile = the missile's shape and warhead words (see missile) */
   D.launcher = function (p, s) {
     var W = p.w * s, H = p.h * s, o = base('wpn', W, H), cy = H / 2, i;
+    if (p.kind === 'rack' || p.kind === 'rail') {
+      /* (v1.8) a small craft's one-shot rack: an open cradle on the hull edge with ONE missile clamped in it and no reloader.
+         The Torpedo rack: two clamp hoops. The Compact torpedo rail: a long guide rail with a slider and three hoops */
+      var rail = p.kind === 'rail', md = Math.min(H * .5, s * .62), x0 = s * .35, x1 = W - s * .15;
+      o += R(x0, cy + md * .55, x1 - x0, Math.max(1.4, H * .12), P.plate2, P.edge, .8);                       /* the rail */
+      if (rail) { o += L(x0 + s * .2, cy + md * .55 + H * .06, x1 - s * .2, cy + md * .55 + H * .06, P.hi, .8, ' stroke-dasharray="3 2"'); o += R(x0 + s * .15, cy - md * .7, s * .5, md * 1.4, '#EF7F22', P.edge, .6, ' opacity=".8"'); }
+      o += missile(x0 + (rail ? s * .75 : s * .2), cy, x1 - x0 - (rail ? s * .95 : s * .4), md, p.missile);
+      var hoops = rail ? [.3, .55, .8] : [.3, .72];
+      hoops.forEach(function (f) { var hx = x0 + (x1 - x0) * f; o += R(hx - s * .12, cy - md * .72, s * .24, md * 1.44, 'none', P.hi, .9); });
+      return o;
+    }
     if (p.kind === 'rapid') {
       var n = p.h >= 6 ? 3 : 2, bh = (H - s * .3) / n;
       for (var u = 0; u < n; u++) {
@@ -5488,7 +5542,7 @@ html.ew-phone-ui #stCard .st-card-k { font-size: 11px; }
         /* reload hopper: a heavy armoured box with ready missiles showing */
         o += PG(chamf(hx0, y0 + bh * .1, hx1 - hx0, bh * .8, 2), P.plate2, P.edge, 1);
         o += hazard(hx0 + 2, y0 + bh * .12, hx1 - hx0 - 4, bh * .12);
-        for (i = 0; i < 3; i++) o += missile(hx0 + 3, y0 + bh * (.36 + i * .17), hx1 - hx0 - 6, Math.max(1.6, bh * .1));
+        for (i = 0; i < 3; i++) o += missile(hx0 + 3, y0 + bh * (.36 + i * .17), hx1 - hx0 - 6, Math.max(1.6, bh * .1), p.missile);
         /* feed: chain conveyor into the hub */
         var fx0 = hx1, fx1 = W * .44;
         o += R(fx0, uc - bh * .12, fx1 - fx0, bh * .24, P.deep, P.seam, .8);
@@ -5513,7 +5567,7 @@ html.ew-phone-ui #stCard .st-card-k { font-size: 11px; }
     /* the launch tube, with a missile showing through its sight slot */
     o += PG(chamf(tx0, cy - td / 2, tx1 - tx0, td, td * .18), P.plate2, P.edge, 1.2);
     o += R(tx0 + s * .3, cy - td * .2, tx1 - tx0 - s * .9, td * .4, P.deep, P.seam, .6);
-    o += missile(tx0 + s * .35, cy, tx1 - tx0 - s * 1.1, td * .3, torp ? 'torp' : '');
+    o += missile(tx0 + s * .35, cy, tx1 - tx0 - s * 1.1, td * .3, (torp ? 'torp ' : '') + (p.missile || ''));
     for (i = 1; i < 4; i++) o += R(tx0 + (tx1 - tx0) * i / 4 - s * .15, cy - td / 2 - 1.5, s * .3, td + 3, P.plate2, P.edge, .8);
     o += R(tx1 - s * .3, cy - td / 2 - 2, s * .3, td + 4, P.hi, P.edge, .8);                       /* muzzle door */
     /* breech block */
@@ -5524,7 +5578,7 @@ html.ew-phone-ui #stCard .st-card-k { font-size: 11px; }
     if (rl > s * .4) {
       var cdy = H >= s * 3 ? -td * .1 : 0, cyc = cy + cdy;
       o += R(rx0, cyc - td * .32, rl, td * .64, P.deep, P.seam, .8);
-      o += missile(rx0 + rl * .38, cyc, rl * .6, td * .26, torp ? 'torp' : '');
+      o += missile(rx0 + rl * .38, cyc, rl * .6, td * .26, (torp ? 'torp ' : '') + (p.missile || ''));
       o += R(rx0 + 1, cyc - td * .1, rl * .3, td * .2, P.hi, P.edge, .6);                         /* rammer piston */
       o += R(rx0, cyc - td * .3, s * .3, td * .6, P.plate2, P.edge, .8);
       if (H >= s * 3) {
@@ -5542,31 +5596,36 @@ html.ew-phone-ui #stCard .st-card-k { font-size: 11px; }
     return o;
   };
   /* a missile seen from above, nose right; len and dia in px */
-  function missile(x, cy, len, dia, kind) {
+  /* (v1.8) kind may hold several words, so the missile in a launcher shows its shape AND its warhead ('torp pen am');
+     warhead 'nuc' (nuclear): a yellow band with the radiation mark */
+  function missile(x, cy, len, dia, kinds) {
+    var K = ' ' + (kinds || '') + ' ';
+    function is(k) { return K.indexOf(' ' + k + ' ') >= 0; }
     var o = '', nose = len * .2, body = P.k === 'paint' ? '#C9CFD1' : P.hi2, war = '#EF7F22';
     o += PG([[x + len * .06, cy - dia / 2], [x + len - nose, cy - dia / 2], [x + len, cy], [x + len - nose, cy + dia / 2], [x + len * .06, cy + dia / 2]], body, P.edge, .8);
     o += R(x + len - nose - len * .14, cy - dia / 2, len * .14, dia, war, P.edge, .6);
     o += PG([[x, cy - dia * 1.05], [x + len * .2, cy - dia / 2], [x + len * .2, cy + dia / 2], [x, cy + dia * 1.05], [x + len * .08, cy]], P.hi, P.edge, .6);
-    if (kind === 'torp') o += R(x + len * .3, cy - dia * .12, len * .3, dia * .24, P.seam);
-    if (kind === 'pen') o += PG([[x + len - nose, cy - dia * .22], [x + len + dia * .9, cy], [x + len - nose, cy + dia * .22]], P.k === 'paint' ? '#8A9296' : P.hi, P.edge, .7);   /* hardened penetrator spike */
-    if (kind === 'frag') for (var fi = 0; fi < 4; fi++) o += R(x + len * (.32 + fi * .09), cy - dia / 2 - .6, len * .045, dia + 1.2, '#EF7F22', P.edge, .5, ' opacity=".85"');   /* fragment rings */
-    if (kind === 'blast') {   /* (v1.2) blast shape: a fat warhead collar with a ring of charge ports round it */
+    if (is('torp')) o += R(x + len * .3, cy - dia * .12, len * .3, dia * .24, P.seam);
+    if (is('pen')) o += PG([[x + len - nose, cy - dia * .22], [x + len + dia * .9, cy], [x + len - nose, cy + dia * .22]], P.k === 'paint' ? '#8A9296' : P.hi, P.edge, .7);   /* hardened penetrator spike */
+    if (is('frag')) for (var fi = 0; fi < 4; fi++) o += R(x + len * (.32 + fi * .09), cy - dia / 2 - .6, len * .045, dia + 1.2, '#EF7F22', P.edge, .5, ' opacity=".85"');   /* fragment rings */
+    if (is('blast')) {   /* (v1.2) blast shape: a fat warhead collar with a ring of charge ports round it */
       o += R(x + len * .5, cy - dia * .68, len * .26, dia * 1.36, war, P.edge, .7);
       for (var bi = 0; bi < 4; bi++) o += R(x + len * (.53 + bi * .055), cy - dia * .5, len * .03, dia, P.deep, null, 0, ' opacity=".8"');
     }
-    if (kind === 'lance') {   /* (v1.2, Tier 3) lance: a lasing rod pushed out past the nose (bomb-pumped: it fires just before the hit) */
+    if (is('lance')) {   /* (v1.2, Tier 3) lance: a lasing rod pushed out past the nose (bomb-pumped: it fires just before the hit) */
       o += R(x + len - nose * .5, cy - dia * .12, nose * 1.2, dia * .24, '#9FE3FF', P.edge, .5);
     }
-    if (kind === 'linger') {  /* (v1.2, Tier 3) lingering: canisters banded round the body that leave a cloud */
+    if (is('linger')) {  /* (v1.2, Tier 3) lingering: canisters banded round the body that leave a cloud */
       for (var li = 0; li < 3; li++) o += R(x + len * (.34 + li * .12), cy - dia * .62, len * .08, dia * 1.24, '#A9C93A', P.edge, .5, ' opacity=".9"');
     }
-    if (kind === 'fusion') o += R(x + len - nose - len * .14, cy - dia / 2, len * .14, dia, '#2FA89C', P.edge, .6) + R(x + len - nose - len * .1, cy - dia * .15, len * .06, dia * .3, '#E8FFF8');   /* (v1.2) fusion warhead: teal band */
-    if (kind === 'am') o += R(x + len - nose - len * .14, cy - dia / 2, len * .14, dia, '#7A4FD0', P.edge, .6) + PG(oct(x + len - nose - len * .07, cy, dia * .28), '#E8DEFF', null, 0);   /* (v1.2) antimatter warhead: violet band, a lit trap */
-    if (kind === 'int') {     /* (v1.2) interceptor: a glass seeker in the nose and little steering vanes behind it, a blue band in place of the warhead */
+    if (is('fusion')) o += R(x + len - nose - len * .14, cy - dia / 2, len * .14, dia, '#2FA89C', P.edge, .6) + R(x + len - nose - len * .1, cy - dia * .15, len * .06, dia * .3, '#E8FFF8');   /* (v1.2) fusion warhead: teal band */
+    if (is('am')) o += R(x + len - nose - len * .14, cy - dia / 2, len * .14, dia, '#7A4FD0', P.edge, .6) + PG(oct(x + len - nose - len * .07, cy, dia * .28), '#E8DEFF', null, 0);   /* (v1.2) antimatter warhead: violet band, a lit trap */
+    if (is('int')) {     /* (v1.2) interceptor: a glass seeker in the nose and little steering vanes behind it, a blue band in place of the warhead */
       o += R(x + len - nose - len * .14, cy - dia / 2, len * .14, dia, '#4FA3E0', P.edge, .6);
       o += PG([[x + len - nose * .7, cy - dia * .22], [x + len - 1, cy], [x + len - nose * .7, cy + dia * .22]], P.glass, null, 0, ' opacity=".9"');
       o += PG([[x + len * .62, cy - dia / 2], [x + len * .7, cy - dia * .95], [x + len * .72, cy - dia / 2]], P.hi, P.edge, .5) + PG([[x + len * .62, cy + dia / 2], [x + len * .7, cy + dia * .95], [x + len * .72, cy + dia / 2]], P.hi, P.edge, .5);
     }
+    if (is('nuc')) o += R(x + len - nose - len * .14, cy - dia / 2, len * .14, dia, '#F3C624', P.edge, .6) + (dia >= 5 ? trefoil(x + len - nose - len * .07, cy, dia * .32, '#121110', '#F3C624') : '');
     return o;
   }
   D.missile = function (p, s) { var W = p.w * s, H = p.h * s; return missile(1, H / 2, W - 2 - (p.kind === 'pen' ? s * .6 : 0), Math.max(3, s * .55), p.kind); };
@@ -5635,13 +5694,15 @@ html.ew-phone-ui #stCard .st-card-k { font-size: 11px; }
       o += L(s * 1.1, cy, W - s * 1.1, cy, '#C9B6FF', Math.max(1, th * .14), ' opacity=".8"');
       o += PG(oct(W - s * .6, cy, Math.max(H * .3, 2.5)), P.plate2, P.edge, .9) + PG(oct(W - s * .6, cy, Math.max(H * .16, 1.4)), '#B49CFF', null, 0);
     }
+    if (p.wave === 'visible') o += PG([[W - s * .8, cy - lr * .4], [W - s * .45, cy], [W - s * .8, cy + lr * .4]], '#7EE07A', null, 0);   /* (v1.8) visible light: a green lens */
+    if (p.lens === 'medium') o += PG(oct(W - s * .6, cy, lr * 1.08), 'none', P.hi, .9, ' stroke-dasharray="2 1.5"');   /* (v1.8) medium lens: a thin lens ring */
     if (p.wave === 'uv') o += PG([[W - s * .8, cy - lr * .4], [W - s * .45, cy], [W - s * .8, cy + lr * .4]], '#B07CFF', null, 0);   /* (v1.2) UV: a violet lens */
     if (p.wave === 'xray') o += R(W - s * 1.05, cy - lr * .9, s * .2, lr * 1.8, '#9FE3FF', P.edge, .5) + L(s * 1.1, cy, W - s * 1.1, cy, '#9FE3FF', 1.6, ' opacity=".7"');   /* (v1.2) X-ray: a lasing rod, bright down the length */
     if (p.lens === 'large') o += PG(oct(W - s * .55, cy, lr * 1.25), 'none', P.hi, 1.2);   /* (v1.2) large lens: a wider lens ring */
     if (p.lens === 'mirror') { o += PG([[W - s * 1.4, cy - lr * 1.4], [W - s * .2, cy - lr * 1.9], [W - s * .2, cy + lr * 1.9], [W - s * 1.4, cy + lr * 1.4]], P.glass, P.edge, 1, ' opacity=".8"'); }   /* (v1.2) huge mirror: a dish that stands proud of the body */
     if (p.opt === 'adaptive') for (i = 0; i < 3; i++) o += R(W - s * 1.6, cy - lr * .7 + i * lr * .6, s * .25, lr * .3, '#9E80F2', P.edge, .4);   /* (v1.2) adaptive optics: little actuator blocks behind the lens */
     if (p.opt === 'split') o += PG([[W - s * .9, cy - lr * .9], [W - s * .3, cy - lr * 1.3], [W - s * .3, cy - lr * .5]], P.glass, P.edge, .6) + PG([[W - s * .9, cy + lr * .9], [W - s * .3, cy + lr * 1.3], [W - s * .3, cy + lr * .5]], P.glass, P.edge, .6);   /* (v1.2) beam splitter: two prisms */
-    if (p.kind === 'pulse') {   /* (v1.2) pulsed beam: a pulse-forming bank (a row of small charge cells) along the body, and a white-hot ring at the lens */
+    if (p.kind === 'pulse' || p.beam === 'pulse') {   /* (v1.2) pulsed beam (v1.8: p.beam, so a pulsed particle beam shows it too): a pulse-forming bank (a row of small charge cells) along the body, and a white-hot ring at the lens */
       var pc = Math.max(2, p.w - 2), pw2 = (W - s * 2.4) / pc;
       for (i = 0; i < pc; i++) o += R(s * 1.2 + i * pw2 + pw2 * .15, cy - th * .38, pw2 * .7, th * .22, '#F3C624', P.edge, .5) + R(s * 1.2 + i * pw2 + pw2 * .15, cy + th * .16, pw2 * .7, th * .22, '#F3C624', P.edge, .5);
       o += R(W - s * 1.1, cy - lr - 1, s * .18, lr * 2 + 2, '#FFE2DC', P.edge, .5);
@@ -7102,6 +7163,213 @@ html.ew-phone-ui #stCard .st-card-k { font-size: 11px; }
     var f = TS[p.kind] || TS.hatch, col = MT[t].col;
     if (p.kind === 'hangar') return o + f(W, H, s, p.w, p.h, col, !!p.core);   /* the craft always point to the bow, so the hangar is never turned */
     return o + tsAlong(p, s, function (Lx, Wy, ss, n, m) { return f(Lx, Wy, ss, n, m, col, !!p.core); });
+  };
+
+  /* ================= (v1.8, 1 Dec 2026, game v367.0) every part its own drawing =================
+     Alex 1 Dec: "theres still some unfinished art. these are coil guns for instance, but look like chemical guns".
+     The parts that were still drawn with another part's picture get their own here. The game's close look names a drawing and
+     its kind for every part in one table (section 6v CLOSE_ART_KIND), and a check (tools/v367.0/part-art-check.js) fails when
+     two different parts or gun families come out as the same picture.
+     Our own parts:   Drone CPU (D.sensor 'drone'), ECM jammer (D.ecm), Fusion torch (D.rocket 'torch'), Iridium plate (D.plate 'iridium').
+     The alien-tech copies (v349), each in its race's colours on our steel:
+       Swarm (bone, meat, bile green):  Bio-reactor cell (D.reactor 'bio'), Mending vat (D.medward 'vat'), Gene clinic (D.medward 'gene')
+       Delvers (rock, bronze, cyan):    Crystal plate (D.plate 'crystal'), Grav lance (D.gravlance)
+       Sylphs (chrome and gold):        Nova cell (D.reactor 'nova'), Light lance (D.lightlance), Gold torpedo (D.kisstorp), Ring link (D.choirlink)
+       Echo (glowing cracks, ghosts):   Phase plate (D.plate 'phase'), Crossing drive (D.crossdrive), Afterimage (D.afterimage), Twin core (D.reactor 'twin')
+     The rest of the copies use the v1.3 drawings that were made for them (veil, barrier, regrowing and layered plate, repair drones, Sylph rocket). */
+  var ECHO_GLOW = '#B28CFF', ECHO_CRACK = '#FF6A4A';
+  function circ8(cx, cy, r, fill, stroke, sw, extra) { return '<circle cx="' + f1(cx) + '" cy="' + f1(cy) + '" r="' + f1(Math.max(0, r)) + '" fill="' + (fill || 'none') + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + (sw || 1) + '"' : '') + (extra || '') + '/>'; }
+
+  /* Drone CPU: a sealed armoured core, no seat, one glowing sensor eye and a ring of status lamps */
+  var sensorPlain = D.sensor;
+  D.sensor = function (p, s) {
+    if (p.kind !== 'drone') return sensorPlain(p, s);
+    var W = p.w * s, H = p.h * s, o = base(p.t || 'crw', W, H), cx = W / 2 + s * .05, cy = H / 2, r = Math.min(W, H) * .36, i;
+    o += PG(oct(cx, cy, r), P.plate2, P.edge, 1) + PG(oct(cx, cy, r * .55), P.deep, P.seam, .7);
+    o += circ8(cx + r * .12, cy, r * .3, '#5FD4D0', P.edge, .5) + circ8(cx + r * .18, cy - r * .06, r * .1, '#E8FFFF');
+    for (i = 0; i < 6; i++) { var a = i / 6 * Math.PI * 2; o += R(cx + Math.cos(a) * r * .78 - .7, cy + Math.sin(a) * r * .78 - .7, 1.4, 1.4, i < 4 ? '#A9C93A' : P.seam); }
+    return o;
+  };
+  /* ECM jammer (on the outside edge): three horn antennas pointing out, a noise box behind them, violet static */
+  D.ecm = function (p, s) {
+    var W = p.w * s, H = p.h * s, o = base(p.t || 'elx', W, H), cy = H / 2, i, n = 3;
+    o += R(s * .35, H * .15, W * .3, H * .7, P.plate2, P.edge, .8) + R(s * .45, H * .3, W * .1, H * .4, '#9E80F2', null, 0, ' opacity=".85"');
+    for (i = 0; i < n; i++) {
+      var y = H * .14 + i * H * .72 / n, h = H * .72 / n, x0 = W * .42, x1 = W - s * .15;
+      o += PG([[x0, y + h * .38], [x1, y + h * .04], [x1, y + h * .96], [x0, y + h * .62]], P.hi, P.edge, .7);
+      o += L(x0 + (x1 - x0) * .3, y + h * .5, x1 - 1, y + h * .5, P.deep, Math.max(.6, h * .12));
+    }
+    for (i = 0; i < 3; i++) o += '<path d="M' + f1(W - s * .1 - i * s * .25) + ' ' + f1(H * .1) + 'Q' + f1(W + s * .1 - i * s * .25) + ' ' + f1(cy) + ' ' + f1(W - s * .1 - i * s * .25) + ' ' + f1(H * .9) + '" fill="none" stroke="#B49CFF" stroke-width=".8" stroke-dasharray="1.5 1.5" opacity="' + (.8 - i * .2) + '"/>';
+    return o;
+  };
+  /* Fusion torch: no bell. A magnetic nozzle (three field hoops round an open throat) with the white-hot plasma stream running out
+     through them, fed from a ring-coil chamber at the bow end */
+  var rocketV13 = D.rocket;
+  D.rocket = function (p, s) {
+    if (p.kind !== 'torch') return rocketV13(p, s);
+    var W = p.w * s, H = p.h * s, o = base('drv', W, H, { noband: true }), cy = H / 2, i;
+    var cx = W - s * 1.2, cr = Math.min(H * .34, s * 1.1);
+    o += L(s * .2, cy, cx, cy, P.k === 'blue' ? P.hi2 : '#9FF2E6', Math.max(1.5, H * .14), ' opacity=".55"') + L(s * .2, cy, cx, cy, '#FFFFFF', Math.max(.8, H * .05), ' opacity=".9"');
+    for (i = 0; i < 3; i++) {
+      var hx = s * .35 + i * (cx - cr - s * .95) / 2, hh = H * (.86 - i * .14);
+      o += R(hx, cy - hh / 2, s * .3, hh, P.k === 'blue' ? P.hi : '#B87333', P.edge, .8) + R(hx + s * .08, cy - hh / 2 + 1, s * .14, hh - 2, 'none', P.edge, .5, ' opacity=".6"');
+    }
+    o += PG(oct(cx, cy, cr), P.plate2, P.edge, 1.1) + circ8(cx, cy, cr * .62, 'none', '#2FA89C', Math.max(1, cr * .18)) + circ8(cx, cy, cr * .25, '#E8FFF8', P.edge, .5);
+    o += R(s * .25, 1.5, 2.4, H - 3, '#2FA89C', null, 0, ' opacity="' + P.bandA + '"');
+    return o;
+  };
+  /* plates: Iridium (dense, bright, cross-hatched, IR), Crystal (cut Delver crystal in a bronze lattice, CR),
+     Phase (our plate half out of our space: its edges ghosted and doubled, violet light in the seams, PH) */
+  var plateV13 = D.plate;
+  D.plate = function (p, s) {
+    if (p.kind !== 'iridium' && p.kind !== 'crystal' && p.kind !== 'phase') return plateV13(p, s);
+    var W = p.w * s, H = p.h * s, o = '', i, j, k = p.w, tag = '';
+    if (p.kind === 'iridium') {
+      o += R(0, 0, W, H, P.k === 'blue' ? P.plate : '#6A7378', P.edge, 1.4);
+      o += R(1.5, 1.5, W - 3, H - 3, 'none', P.hi2, .8, ' opacity=".6"');
+      for (i = -k * 3; i < k * 3; i++) { var d = i * s / 3; o += L(Math.max(0, d) + 1, Math.max(0, -d) + 1, Math.min(W, H + d) - 1, Math.min(H, W - d) - 1, P.hi, .5, ' opacity=".35"'); }
+      tag = 'IR';
+    } else if (p.kind === 'crystal') {
+      o += R(0, 0, W, H, xc('rock3'), P.edge, 1.2);
+      var n = k * 2, c = (W - 2) / n;
+      for (j = 0; j < n; j++) for (i = 0; i < n; i++) {
+        var x = 1 + i * c, y = 1 + j * c, up = (i + j) % 2 === 0;
+        o += PG(up ? [[x + c * .1, y + c * .9], [x + c * .5, y + c * .08], [x + c * .9, y + c * .9]] : [[x + c * .1, y + c * .1], [x + c * .9, y + c * .1], [x + c * .5, y + c * .92]], (i * 3 + j) % 3 ? XC.cyan : XC.violet, P.edge, .5, ' opacity=".8"');
+        o += L(x + c * .5, y + c * (up ? .2 : .8), x + c * .5, y + c * .5, '#FFFFFF', .5, ' opacity=".6"');
+      }
+      for (i = 1; i < n; i++) o += L(1 + i * c, 1, 1 + i * c, H - 1, xc('bronze'), .7) + L(1, 1 + i * c, W - 1, 1 + i * c, xc('bronze'), .7);
+      tag = 'CR';
+    } else {
+      o += R(s * .25, s * .25, W, H, 'none', ECHO_GLOW, .8, ' stroke-dasharray="3 2" opacity=".55"');             /* the ghost, a little way off */
+      o += R(0, 0, W, H, P.k === 'blue' ? P.plate : '#2E3036', P.edge, 1.1, ' opacity=".9"');
+      for (i = 1; i < k; i++) o += L(i * s, 2, i * s, H - 2, ECHO_GLOW, .7, ' opacity=".7"') + L(2, i * s, W - 2, i * s, ECHO_GLOW, .7, ' opacity=".7"');
+      for (i = 0; i < k * 3; i++) { var yy = 2 + (i + .5) * (H - 4) / (k * 3); o += L(2, yy, W * (.3 + .5 * ((i * 7) % 5) / 4), yy, P.hi, .5, ' stroke-dasharray="1 2.5" opacity=".5"'); }   /* the face fading out */
+      o += L(W * .15, H * .85, W * .85, H * .15, ECHO_CRACK, .8, ' opacity=".55"');
+      tag = 'PH';
+    }
+    if (P.grit) o += grime(0, 0, W, H, .6);
+    if (k >= 2) o += '<text x="' + W / 2 + '" y="' + (H / 2 + 4) + '" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="' + Math.min(12, s * .8) + '" font-weight="700" fill="' + P.hi2 + '" opacity=".8">' + tag + '</text>';
+    return o;
+  };
+  /* reactors: Bio-reactor (a grown organ in our steel frame, fed Volatiles), Nova cell (a Lattice crystal in a chrome cage),
+     Twin core (a fission core and its mirrored twin, half out of our space) */
+  var reactorV15 = D.reactor;
+  D.reactor = function (p, s) {
+    if (p.kind !== 'bio' && p.kind !== 'nova' && p.kind !== 'twin') return reactorV15(p, s);
+    var W = p.w * s, H = p.h * s, o = base(p.t || 'pwr', W, H), cx = W / 2 + s * .1, cy = H / 2, r = Math.min(W, H) * .36, i, j;
+    if (p.kind === 'bio') {
+      [[s * .5, s * .45], [W - s * .5, s * .45], [s * .5, H - s * .45], [W - s * .5, H - s * .45]].forEach(function (q) { o += L(cx, cy, q[0], q[1], P.plate2, s * .3) + R(q[0] - s * .25, q[1] - s * .25, s * .5, s * .5, P.plate2, P.edge, .7); });   /* our frame's struts */
+      var pts = [], n = 14;
+      for (i = 0; i < n; i++) { var a = i / n * Math.PI * 2, kk = 1 + .1 * Math.sin(a * 3) + .06 * Math.sin(a * 5 + 1); pts.push([cx + Math.cos(a) * r * kk, cy + Math.sin(a) * r * .9 * kk]); }
+      o += PG(pts, xc('meat'), P.edge, 1);
+      for (i = 0; i < 5; i++) { var b = i / 5 * Math.PI * 2 + .3; o += '<path d="M' + f1(cx) + ' ' + f1(cy) + 'Q' + f1(cx + Math.cos(b + .5) * r * .5) + ' ' + f1(cy + Math.sin(b + .5) * r * .5) + ' ' + f1(cx + Math.cos(b) * r * .9) + ' ' + f1(cy + Math.sin(b) * r * .85) + '" fill="none" stroke="' + XC.bile + '" stroke-width="' + f1(Math.max(.7, s * .1)) + '" opacity=".8"/>'; }
+      o += circ8(cx, cy, r * .3, xc('meat2'), P.edge, .7) + circ8(cx, cy, r * .12, XC.bile);
+      for (i = 0; i < 4; i++) { var rx = cx - r * .75 + i * r * .5; o += R(rx - s * .08, cy - r * .95, s * .16, r * .3, xc('bone'), P.edge, .4) + R(rx - s * .08, cy + r * .65, s * .16, r * .3, xc('bone'), P.edge, .4); }
+    } else if (p.kind === 'nova') {
+      o += PG(oct(cx, cy, r * 1.15), 'none', xc('chrome'), 1.1);
+      for (i = 0; i < 4; i++) { var c = i / 4 * Math.PI * 2 + Math.PI / 4; o += L(cx + Math.cos(c) * r * .55, cy + Math.sin(c) * r * .55, cx + Math.cos(c) * r * 1.12, cy + Math.sin(c) * r * 1.12, xc('chrome'), Math.max(1, s * .14)); }
+      o += PG([[cx - r * .85, cy], [cx, cy - r * .55], [cx + r * .85, cy], [cx, cy + r * .55]], XC.gold, P.edge, 1);
+      o += PG([[cx - r * .5, cy], [cx, cy - r * .3], [cx + r * .5, cy], [cx, cy + r * .3]], XC.gold2, null, 0) + circ8(cx, cy, r * .14, '#FFFFFF', null, 0, ' opacity=".9"');
+      o += lampRow(cx - r * .7, cx + r * .7, cy + r * .9, 5, Math.max(.8, s * .07), XC.gold2);
+    } else {
+      var dx = r * .34;
+      o += PG(oct(cx + dx, cy - dx, r), ECHO_GLOW, ECHO_GLOW, 1.4, ' fill-opacity=".14" stroke-dasharray="3 2" opacity=".95"');               /* the twin, half out of our space */
+      o += PG(oct(cx - dx * .3, cy + dx * .3, r), P.plate2, P.edge, 1.2) + PG(oct(cx - dx * .3, cy + dx * .3, r * .76), P.deep, P.seam, .8);
+      var g = p.w >= 4 ? 4 : 3, st = r * 1.05 / g;
+      for (i = 0; i < g; i++) for (j = 0; j < g; j++) {
+        var x0 = cx - dx * .3 - r * .52 + i * st + st * .2, y0 = cy + dx * .3 - r * .52 + j * st + st * .2;
+        o += R(x0, y0, st * .6, st * .6, '#F3C624', null, 0, ' opacity=".8"') + R(x0 + dx * 1.3, y0 - dx * 1.3, st * .6, st * .6, 'none', ECHO_GLOW, .9, ' opacity=".9"');
+      }
+      o += L(cx - r * .9, cy + r * .2, cx + r * .9, cy - r * .5, ECHO_CRACK, 1.2, ' opacity=".8"');
+    }
+    return o;
+  };
+  /* medical rooms: the Mending vat (a round vat of grown tissue seen from above, our steel rim and feed pipes)
+     and the Gene clinic (an exam bed, and a sequencer with a green double helix on its screen) */
+  var medPlain = D.medward;
+  D.medward = function (p, s) {
+    if (p.kind !== 'vat' && p.kind !== 'gene') return medPlain(p, s);
+    var W = p.w * s, H = p.h * s, o = base(p.t || 'crw', W, H), cx = W / 2 + s * .1, cy = H / 2, r = Math.min(W, H) * .38, i;
+    if (p.kind === 'vat') {
+      o += L(s * .3, s * .4, cx - r * .7, cy - r * .7, P.seam, Math.max(1.4, s * .25)) + L(s * .3, H - s * .4, cx - r * .7, cy + r * .7, P.seam, Math.max(1.4, s * .25));
+      o += circ8(cx, cy, r, P.plate2, P.edge, 1.2) + circ8(cx, cy, r * .82, xc('meat'), P.edge, .7);
+      for (i = 0; i < 6; i++) { var a = i / 6 * Math.PI * 2; o += circ8(cx + Math.cos(a) * r * .45, cy + Math.sin(a) * r * .45, r * .16, xc('meat2'), null, 0, ' opacity=".8"'); }
+      o += circ8(cx, cy, r * .2, XC.bile, null, 0, ' opacity=".85"');
+      for (i = 0; i < 8; i++) { var b = i / 8 * Math.PI * 2; o += R(cx + Math.cos(b) * r * .91 - .8, cy + Math.sin(b) * r * .91 - .8, 1.6, 1.6, P.hi); }
+    } else {
+      o += R(s * .35, H * .14, W * .42, H * .72, P.bunk, P.edge, .7) + R(s * .45, H * .2, W * .12, H * .6, P.hi2, null, 0, ' opacity=".5"');   /* the bed */
+      var sx = W * .62, sw = W - sx - s * .2;
+      o += R(sx, H * .12, sw, H * .76, P.plate2, P.edge, .8) + R(sx + sw * .15, H * .2, sw * .7, H * .6, P.deep, P.seam, .5);
+      var hy0 = H * .24, hy1 = H * .76, hc = sx + sw / 2, amp = sw * .22, pa = '', pb = '', st = 12;
+      for (i = 0; i <= st; i++) { var y = hy0 + (hy1 - hy0) * i / st, ph = i / st * Math.PI * 3; pa += (i ? 'L' : 'M') + f1(hc + Math.sin(ph) * amp) + ' ' + f1(y); pb += (i ? 'L' : 'M') + f1(hc - Math.sin(ph) * amp) + ' ' + f1(y); }
+      o += '<path d="' + pa + '" fill="none" stroke="' + XC.bile + '" stroke-width=".9"/><path d="' + pb + '" fill="none" stroke="#A9C93A" stroke-width=".9" opacity=".8"/>';
+    }
+    return o;
+  };
+  /* Grav lance (Delver gravity beam, at the nose, bow right): a long spindle in our steel housing, bronze field rings along it
+     growing toward the muzzle, a cyan core, and the bent-space rings standing off the front */
+  D.gravlance = function (p, s) {
+    var W = p.w * s, H = p.h * s, o = base(p.t || 'wpn', W, H), cy = H / 2, i, n = Math.max(5, Math.round(p.w * .8));
+    o += R(s * .3, H * .12, s * 1.2, H * .76, P.plate2, P.edge, .9) + R(s * .5, H * .3, s * .8, H * .4, '#F3C624', null, 0, ' opacity=".7"');   /* our power feed */
+    o += R(s * 1.5, cy - H * .16, W - s * 2.3, H * .32, xc('rock'), P.edge, .8);
+    o += L(s * 1.5, cy, W - s * .6, cy, XC.cyan, Math.max(1, H * .1), ' opacity=".85"');
+    for (i = 0; i < n; i++) { var x = s * 1.8 + i * (W - s * 2.8) / (n - 1), hh = H * (.42 + .4 * i / (n - 1)); o += R(x - s * .16, cy - hh / 2, s * .32, hh, xc('bronze'), P.edge, .6); }
+    for (i = 0; i < 2; i++) o += '<path d="M' + f1(W - s * .7 + i * s * .3) + ' ' + f1(H * .1) + 'Q' + f1(W - s * .1 + i * s * .3) + ' ' + f1(cy) + ' ' + f1(W - s * .7 + i * s * .3) + ' ' + f1(H * .9) + '" fill="none" stroke="' + XC.cyan + '" stroke-width="1" opacity="' + (.8 - i * .3) + '"/>';
+    return o;
+  };
+  /* Light lance (Sylph, at the nose, bow right): a thin chrome spear along the hull, a gold line down it, a gold-white point */
+  D.lightlance = function (p, s) {
+    var W = p.w * s, H = p.h * s, o = base(p.t || 'wpn', W, H), cy = H / 2, th = Math.max(2, H * .34);
+    o += R(s * .3, H * .15, s * .6, H * .7, '#F3C624', P.edge, .7, ' opacity=".8"');
+    o += PG([[s * 1, cy - th / 2], [W - s * 1.2, cy - th / 2], [W - s * .15, cy], [W - s * 1.2, cy + th / 2], [s * 1, cy + th / 2]], xc('chrome'), P.edge, .8);
+    o += L(s * 1.1, cy, W - s * .5, cy, XC.gold, Math.max(.8, th * .3));
+    o += PG([[W - s * .9, cy - th * .3], [W - s * .15, cy], [W - s * .9, cy + th * .3]], XC.gold2, null, 0);
+    for (var i = 1; i < 4; i++) o += L(s * 1 + (W - s * 2.2) * i / 4, cy - th / 2, s * 1 + (W - s * 2.2) * i / 4 + s * .3, cy + th / 2, P.edge, .5, ' opacity=".5"');
+    return o;
+  };
+  /* Gold torpedo (Sylph kiss, on the outside edge): a chrome cradle of lattice ribs growing a gold teardrop torpedo */
+  D.kisstorp = function (p, s) {
+    var W = p.w * s, H = p.h * s, o = base(p.t || 'wpn', W, H), cy = H / 2, td = Math.min(H * .56, s * .7), x0 = s * .5, x1 = W - s * .25, i;
+    o += L(x0, cy + td * .7, x1, cy + td * .7, xc('chrome'), Math.max(1, H * .08));
+    o += '<path d="M' + f1(x0 + s * .2) + ' ' + f1(cy) + 'Q' + f1(x0 + (x1 - x0) * .4) + ' ' + f1(cy - td * .7) + ' ' + f1(x1) + ' ' + f1(cy) + 'Q' + f1(x0 + (x1 - x0) * .4) + ' ' + f1(cy + td * .7) + ' ' + f1(x0 + s * .2) + ' ' + f1(cy) + 'Z" fill="' + XC.gold + '" stroke="' + P.edge + '" stroke-width=".7"/>';
+    o += L(x0 + s * .5, cy, x1 - s * .4, cy, XC.gold2, .8, ' opacity=".9"');
+    for (i = 0; i < 4; i++) { var x = x0 + (x1 - x0) * (.15 + i * .22); o += '<path d="M' + f1(x) + ' ' + f1(cy + td * .7) + 'Q' + f1(x - s * .2) + ' ' + f1(cy) + ' ' + f1(x) + ' ' + f1(cy - td * .75) + '" fill="none" stroke="' + xc('chrome') + '" stroke-width=".9"/>'; }
+    o += R(s * .2, H * .2, s * .25, H * .6, P.plate2, P.edge, .6);
+    return o;
+  };
+  /* Ring link (a command room round a piece of a Sylph ring cockpit): the chrome ring in the middle with gold inside it,
+     our consoles and seats round it facing in, a cyan lamp row on the door wall */
+  D.choirlink = function (p, s) {
+    var W = p.w * s, H = p.h * s, o = base(p.t || 'elx', W, H), cx = W / 2 + s * .1, cy = H / 2, r = Math.min(W, H) * .25, i;
+    for (i = 0; i < 5; i++) {
+      var a = i / 5 * Math.PI * 2 - Math.PI / 2, x = cx + Math.cos(a) * r * 1.65, y = cy + Math.sin(a) * r * 1.65;
+      o += '<g transform="rotate(' + f1(a * 180 / Math.PI + 90) + ' ' + f1(x) + ' ' + f1(y) + ')">' + R(x - s * .35, y - s * .14, s * .7, s * .28, P.plate2, P.edge, .6) + R(x - s * .25, y - s * .1, s * .5, s * .07, XC.cyan, null, 0, ' opacity=".8"') + R(x - s * .15, y + s * .2, s * .3, s * .25, P.bunk, P.edge, .5) + '</g>';
+    }
+    o += circ8(cx, cy, r, 'none', xc('chrome'), Math.max(1.6, r * .3)) + circ8(cx, cy, r * .62, 'none', XC.gold, Math.max(.8, r * .12));
+    o += circ8(cx, cy, r * .2, XC.gold2, null, 0, ' opacity=".9"');
+    return o;
+  };
+  /* Crossing drive (a piece of the Echo crossing): a jagged rift, black with a glowing edge, held in a steel octagon cage
+     by four clamp coils; a charge gauge on the stern side */
+  D.crossdrive = function (p, s) {
+    var W = p.w * s, H = p.h * s, o = base(p.t || 'elx', W, H), cx = W / 2 + s * .15, cy = H / 2, r = Math.min(W, H) * .4, i;
+    o += PG(oct(cx, cy, r), P.plate2, P.edge, 1.1);
+    for (i = 0; i < 4; i++) { var a = i / 4 * Math.PI * 2 + Math.PI / 4, x = cx + Math.cos(a) * r * .78, y = cy + Math.sin(a) * r * .78; o += PG(oct(x, y, r * .16), P.k === 'blue' ? P.hi : '#B87333', P.edge, .6); }
+    var rift = [[cx - r * .55, cy + r * .1], [cx - r * .2, cy - r * .12], [cx - r * .05, cy - r * .5], [cx + r * .12, cy - r * .1], [cx + r * .55, cy - r * .05], [cx + r * .15, cy + r * .12], [cx + r * .02, cy + r * .5], [cx - r * .18, cy + r * .14]];
+    o += PG(rift, '#06050A', ECHO_CRACK, Math.max(1, s * .12)) + PG(rift, 'none', ECHO_GLOW, .6, ' opacity=".8" transform="translate(' + f1(s * .12) + ' ' + f1(-s * .1) + ')"');
+    o += R(s * .25, H * .2, s * .3, H * .6, P.deep, P.seam, .5) + R(s * .3, H * .45, s * .2, H * .32, ECHO_GLOW, null, 0, ' opacity=".85"');
+    return o;
+  };
+  /* Afterimage (Echo): a projector box with the ship's ghost drawn over it, the outline doubled and drifting, violet */
+  D.afterimage = function (p, s) {
+    var W = p.w * s, H = p.h * s, o = base(p.t || 'elx', W, H), cy = H / 2, i;
+    o += R(s * .3, H * .36, W * .16, H * .28, P.plate2, P.edge, .7) + R(s * .3 + W * .16, cy - H * .06, s * .18, H * .12, P.glass, P.edge, .5);   /* the projector */
+    for (i = 2; i >= 0; i--) {
+      var dx = W * .6 + i * s * .2, dy = cy - i * s * .16, sl = W * .5, sh = H * .5;
+      var ship = [[dx - sl / 2, dy - sh * .3], [dx - sl * .1, dy - sh / 2], [dx + sl * .2, dy - sh * .2], [dx + sl / 2, dy], [dx + sl * .2, dy + sh * .2], [dx - sl * .1, dy + sh / 2], [dx - sl / 2, dy + sh * .3]];
+      o += PG(ship, i ? 'none' : ECHO_GLOW, ECHO_GLOW, .9, (i ? ' stroke-dasharray="2 1.5"' : ' fill-opacity=".25"') + ' opacity="' + (.95 - i * .3) + '"');
+    }
+    return o;
   };
 
   /* ================= (game, v33) the grime filters and one whole picture ================= */
@@ -15094,7 +15362,7 @@ const BRIEFINGS = [
              'Far behind their front, masses of small bodies seem to merge into fewer, bigger ones.',
              'Their numbers seem to come from the places they hold. More nests, and older nests, feed more bodies. Burn a nest down and it feeds fewer.',
              'They seem to answer our yards. Not long after we launch a bigger hull of our own, bodies of that size start to come. Left alone long enough, they come anyway.',
-             'A nest\'s growth burns away under fire, fastest under heat and blast, and grows back once the fire stops.'],
+             'A nest\'s growth burns away under fire, fastest under heat and blast. What burns stays burnt: it only grows again at its own slow pace.'],
     plate: 'growth', caption: 'Small bodies first. The big ones come later.' },
 
   // (v348.3, Alex: "make more swarm briefs entirely about their mechanics. keep the swarm ones mostly diegetic in nature, keeping in mind the humans dont
@@ -15120,9 +15388,9 @@ const BRIEFINGS = [
              'Our ships burn it down from inside the place whenever they have no Swarm body to shoot. The harder a ship hits, the faster it burns. Heat and blast weapons burn it much faster.',
              'Every Swarm body we kill inside the place seems to take some of the growth with it, more for a bigger body.',
              'The surface fights back. Something on the ground fires acid spores at our ships inside the place, harder the more growth is left.',
-             'Leave, and it grows back. Within minutes of our ships pulling out, a burnt nest starts to grow again, and it is soon whole.',
+             'Leave, and it grows again, but only at its own slow pace, the same pace any nest grows. It does not heal. What we burn stays burnt, so a nest too big for one visit can be worn down over several.',
              'Burnt to nothing, the place can be taken like any other.'],
-    plate: 'nests', caption: 'Burning out a nest. Stay, and it burns down. Leave, and it grows back.' },
+    plate: 'nests', caption: 'Burning out a nest. Stay, and it burns down. Leave, and it grows back only slowly.' },
 
   // (v352.4, the Swarm campaign revamp's plan: "a Section T briefing, On Nests") The seven tiers of a nest (06q4), as our watchers have named them, and
   //  how to read a nest's card. Checked against 06q4 (tiers by age, infestation tops, feed by tier and by how full, one size more a tier) and 06q6.
@@ -18612,8 +18880,9 @@ const SETTINGS = {
   //  Alloys follows its infestation (instead of its berths). It grows each war week toward a cap set by the place's size and development tier.
   swarmInfestCap: { small: 40, mid: 70, big: 100 },   // ... the cap at tier 1, by the place's size
   swarmInfestTierGain: 0.25,    // ... each development tier above 1 raises the cap by this share
-  swarmInfestGrowShare: 0.1,    // ... each war week it grows by this share of its cap (a new nest fills in about 10 weeks)
-  swarmInfestStartShare: 0.1,   // ... a new nest starts at this share of its cap (a nest lost and retaken keeps swarmNestRetakeKeep of what it had)
+  swarmInfestGrowShare: 0.1,    // ... each war week it grows by this share of its cap (a new nest fills in about 10 weeks); (v371.0) the ONLY way it grows back: a burnt
+                                //     place regrows at this pace too, never faster (in a live battle second by second, 1/1,200 of a week a second)
+  swarmInfestStartShare: 0.1,   // ... a new nest starts at this share of its cap (v371.0: a retaken one too; before it got back swarmNestRetakeKeep of what it had)
   //  TIER: the nest's age (swarmNestAgeWeeks, as since v53) decides the biggest hull class it can hatch.
   //  GRAVITY: the place's surface gravity (the atlas's `gravity`, in g) caps the hull class that can lift off it, whatever the tier. Read top down: the first
   //  row whose `from` the gravity reaches gives the biggest class. Mars (0.38 g): corvettes; the big moons (about 0.15 g): destroyers; Ceres (0.03 g): anything.
@@ -18626,7 +18895,8 @@ const SETTINGS = {
                                 //     (six Halberd destroyers, about 31 a second each, burn 100 down in about 4.5 minutes)
   swarmBurnHotMul: 2,           // ... Heat (incendiary) and Blast weapons burn this many times as much (the Swarm's known weaknesses)
   swarmBurnPerKill: 0.01,       // ... a Swarm ship we kill inside the place takes this much infestation with it for each point of its value (a Swarmling 0.26, a Ravager 2.9)
-  swarmRegrowSeconds: 600,      // ... with none of our ships inside, a Swarm place grows back from nothing to its full infestation in this many battle seconds
+  //                               (v371.0) swarmRegrowSeconds is gone: a burnt place grew back to full in 600 battle seconds; now it never heals, it only grows
+  //                               at the normal pace, swarmInfestGrowShare a war week, with none of our ships inside (06b2 swarmInfestGrowPerSecond)
   swarmSporeEvery: 2,           // ... SPORE BATTERIES: a volley every this many seconds at random ships of ours inside the place
   swarmSporeShotsPer: 50,       // ...   one spore a volley for each this much infestation (2 at 100)
   swarmSporeDpsPerInf: 0.5,     // ...   their damage a second, all spores together, for each point of infestation (50 at 100; acid, as the Swarm's guns)
@@ -18906,7 +19176,7 @@ const SETTING_MUST_BE_POSITIVE = ['squadBlockMinShips', 'squadBlockAcross', 'squ
   'serviceLastMax', 'serviceHistoryMax', 'serviceEventsMax', 'recentChangeSeconds', 'dossierLastActions', 'reportOfficerRows', 'dossierChartMinSpan',
   'orbitRateHeadroom', 'orbitMinRate', 'facingLeadFactor', 'interceptMaxLead', 'orbitRangeFraction', 'orbitTurnMargin', 'tightOrbitSizeRatio', 'tightOrbitHulls', 'tightOrbitStraySeconds', 'tightOrbitSpacings', 'tacticMinSeconds', 'chaseGiveUpSeconds', 'noChaseSeconds',
   'shapeEnterFactor', 'shapeExitFactor', 'axisTurnRate', 'smallCraftSpacing'];
-const SETTING_MUST_BE_NON_NEGATIVE = ['labelZoomSquadPx', 'startFormationApart', 'startFormationGapShips', 'squadBlockMaxShips', 'smoothMaxGap', 'smoothJumpSlack', 'smoothSettleSeconds', 'formTurnEaseSeconds', 'formTurnCatchUpSeconds', 'doctrineFindMoves', 'doctrineBriefBase', 'doctrineBriefPerShip', 'doctrineBriefPerDesign', 'delverAttackOdds', 'delverAbortOdds', 'delverStrikeOdds', 'delverStrikeWaitSeconds', 'delverStrikeMusterSeconds', 'delverStrikeMinOdds', 'delverStrikeWarnShare', 'delverStrikeAbortOdds', 'delverRecoverSeconds', 'longLocalAdvanceMax', 'longRallyMaxBack', 'longGuardRadius', 'longRetakeOdds', 'sporeGapEvery', 'longLocalAdvanceWeeks', 'dvWingMergeRange', 'dockRepairRefitShare', 'dvWingMergeSeconds', 'rankSwapSeconds', 'noseArcDeg', 'noseNearFactor', 'noseNearMin', 'noseBackSeconds', 'turnRampSeconds', 'quietStepMul', 'quietMinSpeed', 'chainLagSeconds', 'chainSpreadSeconds', 'slowRegrowSeconds', 'slowSporeSteps', 'slowFireMapSteps', 'slowGunRetrySeconds', 'lineRankMinWidth', 'lineRankDepth', 'lineRankRotateAt', 'batteryDepthFactor', 'swarmSpreadWidth', 'swarmSpreadDepth', 'swarmSpreadRejig', 'swarmPressOdds', 'swarmFallBackOdds', 'bombardShieldShare', 'bombardHoldSeconds', 'swarmDockStallCap', 'swarmDockStallQuietShare', 'stationHullMendQuiet', 'alloysNeverIdleNote', 'refitTrips', 'refitLookSeconds', 'refitFleetSeconds', 'refitPerLook', 'refitMaxShare', 'refitPressureRadius', 'refitPressureOdds', 'refitDangerRadius', 'refitDangerOdds', 'refitMaxTrip', 'refitBoldSwing', 'towJobs', 'towWaitSeconds', 'towFreshSeconds', 'towLookSeconds', 'towFleetSeconds', 'towBoldSwing', 'towDangerRadius', 'towDangerOdds', 'aoMobilizeOdds', 'aoMobilizeBoldSwing', 'aoMobilizeReinSwing', 'aoMobilizeSeconds', 'aoMobilizeLossShare', 'aoMobilizeBeatenShare', 'aoMobilizeOtherShips', 'aoMobilizeEnemySpeed', 'aoMobilizeWaitSeconds', 'aoCharLineSwing', 'aoCharCommandSwing', 'aoCharMovePull', 'aoCharDisciplineSwing', 'aoPostureSeconds', 'aoPostureMinSeconds', 'aoMeetOdds', 'aoOddsOutShare', 'aoFallBackOdds', 'aoBoldLean', 'aoMeetReachSlots', 'aoMeetStandoff', 'aoEngageDist', 'aoGroupDist', 'aoEdgeSlots', 'aoInboundSlots', 'aoRetakeLooseShare', 'aoDangerDist', 'aoRetakeStayShare', 'aoRetakeGatherSeconds', 'aoDefenceSplitShips', 'aoFleetMax', 'aoGarrisonShare', 'aoForwardStationSpeed', 'aoRefitShare', 'divisionOwnerSeconds', 'divisionOwnerFirstSeconds', 'divisionOwnerCountBand', 'divisionOwnerJoinSeconds', 'admiralNeedsLean', 'admiralNeedsReachRatio', 'admiralNeedsDefenceRatio', 'admiralNeedsWorksRatio', 'admiralNeedsPdShare', 'scuttleKillShare', 'scuttleXpCost', 'campaignTidySeconds', 'campaignTidyKeep', 'coreLoopDefenceFleets', 'coreLoopDefenceSplitShips', 'coreLoopShiftPressed', 'coreLoopShiftQuiet', 'coreLoopShiftMax', 'coreLoopHiveHoldShare', 'coreLoopAssessSeconds', 'coreLoopAssaultMixShare', 'coreLoopReinSwing', 'coreLoopReserveShare', 'coreLoopStrikeShare', 'coreLoopBoldAbove', 'coreLoopVaSeconds', 'coreLoopVaSlack', 'coreLoopVaWornShare', 'coreLoopDefenceRatio', 'coreLoopFleetHoldSeconds', 'coreLoopDivisionMinShips', 'coreLoopAssaultRatio', 'coreLoopAssaultFloor', 'coreLoopPlaceDefenceWorth', 'placesHomeEdgeBias', 'placesBrokenBonus', 'coreLoopStreamWeeks', 'coreLoopStreamMinShips', 'coreLoopLineKeep', 'coreLoopLineSeconds', 'coreLoopLineLooks', 'coreLoopLineDepth', 'coreLoopLineStep', 'coreLoopLineWindow', 'coreLoopTipRatio', 'coreLoopClearSeconds', 'coreLoopBackSeconds', 'coreLoopHoldSeconds', 'coreLoopBerths', 'divisionMergeSlack', 'swarmNestRetakeKeep', 'swarmGrowWindowWeeks', 'swarmGrowLowLoss', 'swarmGrowHighLoss', 'swarmGrowFromShare', 'swarmGrowStep', 'swarmGrowSmallCut', 'swarmGrowBigGain', 'swarmSpreadWeeks', 'hangarRefillWeeks', 'hangarRestockShare', 'wingMaxTiny', 'wingLaunchRange', 'wingScreenRadius', 'wingStrikeRange', 'wingMaxSmall', 'wingSpread', 'hangarBuildMul', 'swarmMiteRegrowSeconds', 'swarmCraftRegrowSeconds', 'fighterTurnaroundSeconds', 'fighterLaunchSeconds', 'fighterLaunchRange', 'fighterTickSeconds', 'stationFighterGuardRadius', 'droneJamReach', 'droneJamScatterMul', 'droneJamLoseChance', 'dcNoRoomSeconds', 'cmdPaceFormSeconds', 'cmdPaceMinShare', 'cmdPaceLeadSeconds', 'cmdPaceMinMarch', 'divisionSpeedSort', 'divisionSlowBelow', 'divisionFastAbove', 'swarmPaceFormSeconds', 'swarmDrift', 'swarmDivDrift', 'wreckHitShare', 'repairPartsWeeks', 'repairAutoBelow', 'dockQueueWarnSeconds', 'crippledCheckSeconds', 'towSpeedShare', 'towMaxShare', 'towHealthyHull', 'feedHullBelow', 'feedSeconds', 'feedSquadSeconds', 'feedHullShare', 'feedAmmoShare', 'feedGrabRange', 'feedHungryHull', 'feedHungryAmmo', 'feedHatchlingRange', 'swarmInfestTierGain', 'swarmInfestGrowShare', 'swarmInfestStartShare', 'swarmSurfaceInfest', 'swarmBurnPerDps', 'swarmBurnHotMul', 'swarmBurnPerKill', 'swarmRegrowSeconds', 'swarmSporeEvery', 'swarmSporeShotsPer', 'swarmSporeDpsPerInf', 'swarmBileEvery', 'swarmBileFrom', 'swarmBileDpsPerInf', 'swarmConvertCap', 'swarmConvertAimShare', 'swarmConvertFromWeek', 'swarmConvertFullWeek', 'swarmConvertDepthShare', 'swarmConvertWaste', 'facingTwoSidedAngle', 'freshSideHoldSeconds', 'crossTEdge', 'crossTCreepFraction', 'crossTWidth', 'crossTTurnEdge', 'placesPicketSpread', 'placesPicketMove', 'placesPicketMax', 'placesWithdrawGatherSeconds', 'ledgerKeepWeeks', 'ledgerWindowWeeks', 'ledgerTargetShare', 'ledgerLineMin', 'ledgerLossMargin', 'ledgerSaveFloor', 'ledgerMinLoss', 'ledgerSurplusShare', 'withdrawRatio', 'withdrawHoldWeeks', 'ledgerAssaultWeeks', 'indDevShareSave', 'indDevShareIdle', 'dirPriorityMul', 'resourceHeldShare', 'devGraceWeeks', 'devCapStart', 'devCapAlien', 'devPotShare', 'devIdleWeeks', 'devMaxBuilds', 'bbAcidSeconds', 'bbAcidMaxPatches', 'bbRegrowQuiet', 'bbRegrowHull', 'bbRegrowPlate', 'bbRegrowHeatStop', 'bbBurstTouch', 'bbBurstDeathReach', 'bbBurstSeek', 'bbVolleySpread', 'bbMissileRetries', 'bbPdRoundsPerShot', 'bbPdFlakRounds', 'bbPdReadyRounds', 'bbPdLaserHeat', 'bbRadiatorFoldSeconds', 'bbSideWeight', 'deflectRatio', 'deflectCallSeconds', 'readyRoundsPerGun', 'boostFuEarth', 'boostFuOther', 'boostGrowth', 'alloysEarthStart', 'alloysEarthRampTo', 'alloysEarthRampWeeks', 'alloysGrowth', 'fissilesGrowth', 'alienAlloysStart', 'alienAlloysGrowth', 'alienAlloysPerStep', 'alienBoostPerStep', 'alienNodeLossShare', 'shipUpkeepMaxShare', 'berthIdleWeeks', 'berthBoostWeeks', 'berthMaxGrowth', 'campaignBuildDays', 'campaignLiveEnterShips', 'civilianNoteWeeks', 'leaderNewsCooldown', 'leaderNewsCombatGap', 'stationRebuildYardBonus', 'stationRebuildSecuredBonus', 'stationRebuildNearShare', 'stationRebuildAlloys', 'cmdAttackMaxSeconds', 'cmdPaceGap', 'radioQuietSeconds', 'cmdSummaryMinutes', 'designRemarkSeconds', 'cmdReviewBattles', 'huntMaxShips', 'huntGraceSeconds', 'pursuitFleeingBonus', 'kiteDiscount', 'dangerBoldSwing', 'dangerNoiseMax', 'dangerConeSeconds', 'placesAttackStallSeconds', 'campaignAttackStallSeconds', 'campaignStragglerShips', 'campaignStragglerShare', 'campaignStragglerSeconds', 'campaignStandoffSeconds', 'campaignStandoffWeeks', 'campaignRetakeWeeks', 'comebackMassWeeks', 'alienGarrisonCap', 'campaignFallenMax', 'campaignPoolCap', 'campaignGarrisonCap', 'campaignStartOwnShips', 'campaignAlienGarrison', 'campaignAdvanceKeep', 'campaignAdvanceRatio', 'campaignAdvanceTake', 'campaignAdvanceAfterWaves', 'campaignAdvanceHoldWeeks', 'campaignRearKeep', 'campaignFrontMoveMinShips', 'campaignFrontMoveShare', 'executiveMassRatio', 'executiveAssaultRatio', 'executiveAssaultMin', 'campaignPriorityWeight', 'alienShoveWeeks', 'alienGatherRatio', 'alienGatherTarget', 'alienGatherMinShips', 'alienGatherMaxWeeks', 'alienPullBackRatio', 'alienStateHoldWeeks', 'alienFirstPool', 'alienWaveJitter', 'alienWarnWeeks', 'alienWaveBoostWeeks', 'alienTargetWeakest', 'alienTargetMain', 'alienFirstWaveWeek', 'minLaunchShips', 'placesHoldClearOdds', 'campaignYardEvery', 'boostPerMarker', 'campaignRefuelShare', 'capitalBuildShare', 'assaultMaxWaitWeeks', 'repairPerWeek', 'campaignDesignBoostPerMass', 'campaignDesignBuildPerCost', 'campaignDesignAlloysShare', 'campaignDesignWeight', 'placesReachShare', 'placesFailRaise', 'placesContestShare', 'aoSecureShare', 'aoLoseShare', 'siegeBoostTrickle', 'boostFootholdShare', 'siegeGrowthFactor', 'siegeResourceFactor', 'placesReportMinutes', 'placesHysteresis', 'placesMaxOpposite', 'internalChance', 'internalFresh', 'externalCover', 'deepBelowHull', 'dcSeconds', 'blastToHull', 'blastToParts', 'profileNudgeMax', 'profileNudgeTurn', 'profileNudgeFiring', 'reactorWallShare', 'trackSquareCut', 'pressDryValue', 'pressFleetRatio', 'pressOdds', 'pressHealthEdge', 'pressOddsHealthy', 'pressDangerShare', 'pressHitChance', 'pressAfter', 'pressProgress', 'pressHold', 'pressStep', 'pressRingMin', 'lockFormShare', 'looseJitter', 'looseRein', 'lockSettleSeconds', 'lockRein', 'lockBreakHull', 'lockMinShare', 'closeRanksDelay', 'mergeBelow', 'mergeMaxOdds', 'disbandAt', 'stragglerSeconds', 'divisionLeash', 'pursuitBase', 'formBeforeAttack', 'gatherSeconds', 'fallenKeep', 'topUpBelow', 'stagingContactSeconds', 'stagingMaxWait', 'minNewSquadron', 'entryDangerRatio', 'entryCheckFactor', 'entryRetrySeconds', 'rallyInset', 'joinWornBelow', 'survivorEdgeMargin', 'flagKilled', 'flagWounded', 'flagSurviveSwing', 'woundedSkillPenalty', 'woundedBattles', 'woundedWeeks', 'scarShakenCombatMinutes', 'replacementDelay', 'handoverSeconds', 'standInSkill', 'pinRenewSeconds', 'divisionTaskMinSeconds', 'rotateWornShare', 'divisionRefuseOdds', 'divisionRallyOdds', 'divisionCounterPressure', 'mainEffortMinOdds', 'mainEffortFreeRein', 'pinRenewFactor', 'supportSeconds', 'supportMaxTravelSeconds', 'divisionTargetBonus', 'localAttackOdds', 'memberCompactShare', 'recruitAxisSpread', 'recruitSkillLow', 'recruitSkillHigh', 'rosterAxisLow', 'rosterAxisHigh', 'skillPerLevel', 'readinessXpPerRepair', 'medalSkillAdd', 'scarShakenBoldness', 'repertoirePull', 'spawnEdgeMargin', 'doctrinePull', 'matchupPull', 'experimentMinSeconds', 'experimentCooldown', 'tacticLearnStep', 'tacticWeightMax', 'exploreLearnBoost', 'spawnBandWidth', 'spawnVerticalMargin', 'shieldRechargeDelay', 'minArmorPassFraction', 'separationStrength',
+const SETTING_MUST_BE_NON_NEGATIVE = ['labelZoomSquadPx', 'startFormationApart', 'startFormationGapShips', 'squadBlockMaxShips', 'smoothMaxGap', 'smoothJumpSlack', 'smoothSettleSeconds', 'formTurnEaseSeconds', 'formTurnCatchUpSeconds', 'doctrineFindMoves', 'doctrineBriefBase', 'doctrineBriefPerShip', 'doctrineBriefPerDesign', 'delverAttackOdds', 'delverAbortOdds', 'delverStrikeOdds', 'delverStrikeWaitSeconds', 'delverStrikeMusterSeconds', 'delverStrikeMinOdds', 'delverStrikeWarnShare', 'delverStrikeAbortOdds', 'delverRecoverSeconds', 'longLocalAdvanceMax', 'longRallyMaxBack', 'longGuardRadius', 'longRetakeOdds', 'sporeGapEvery', 'longLocalAdvanceWeeks', 'dvWingMergeRange', 'dockRepairRefitShare', 'dvWingMergeSeconds', 'rankSwapSeconds', 'noseArcDeg', 'noseNearFactor', 'noseNearMin', 'noseBackSeconds', 'turnRampSeconds', 'quietStepMul', 'quietMinSpeed', 'chainLagSeconds', 'chainSpreadSeconds', 'slowRegrowSeconds', 'slowSporeSteps', 'slowFireMapSteps', 'slowGunRetrySeconds', 'lineRankMinWidth', 'lineRankDepth', 'lineRankRotateAt', 'batteryDepthFactor', 'swarmSpreadWidth', 'swarmSpreadDepth', 'swarmSpreadRejig', 'swarmPressOdds', 'swarmFallBackOdds', 'bombardShieldShare', 'bombardHoldSeconds', 'swarmDockStallCap', 'swarmDockStallQuietShare', 'stationHullMendQuiet', 'alloysNeverIdleNote', 'refitTrips', 'refitLookSeconds', 'refitFleetSeconds', 'refitPerLook', 'refitMaxShare', 'refitPressureRadius', 'refitPressureOdds', 'refitDangerRadius', 'refitDangerOdds', 'refitMaxTrip', 'refitBoldSwing', 'towJobs', 'towWaitSeconds', 'towFreshSeconds', 'towLookSeconds', 'towFleetSeconds', 'towBoldSwing', 'towDangerRadius', 'towDangerOdds', 'aoMobilizeOdds', 'aoMobilizeBoldSwing', 'aoMobilizeReinSwing', 'aoMobilizeSeconds', 'aoMobilizeLossShare', 'aoMobilizeBeatenShare', 'aoMobilizeOtherShips', 'aoMobilizeEnemySpeed', 'aoMobilizeWaitSeconds', 'aoCharLineSwing', 'aoCharCommandSwing', 'aoCharMovePull', 'aoCharDisciplineSwing', 'aoPostureSeconds', 'aoPostureMinSeconds', 'aoMeetOdds', 'aoOddsOutShare', 'aoFallBackOdds', 'aoBoldLean', 'aoMeetReachSlots', 'aoMeetStandoff', 'aoEngageDist', 'aoGroupDist', 'aoEdgeSlots', 'aoInboundSlots', 'aoRetakeLooseShare', 'aoDangerDist', 'aoRetakeStayShare', 'aoRetakeGatherSeconds', 'aoDefenceSplitShips', 'aoFleetMax', 'aoGarrisonShare', 'aoForwardStationSpeed', 'aoRefitShare', 'divisionOwnerSeconds', 'divisionOwnerFirstSeconds', 'divisionOwnerCountBand', 'divisionOwnerJoinSeconds', 'admiralNeedsLean', 'admiralNeedsReachRatio', 'admiralNeedsDefenceRatio', 'admiralNeedsWorksRatio', 'admiralNeedsPdShare', 'scuttleKillShare', 'scuttleXpCost', 'campaignTidySeconds', 'campaignTidyKeep', 'coreLoopDefenceFleets', 'coreLoopDefenceSplitShips', 'coreLoopShiftPressed', 'coreLoopShiftQuiet', 'coreLoopShiftMax', 'coreLoopHiveHoldShare', 'coreLoopAssessSeconds', 'coreLoopAssaultMixShare', 'coreLoopReinSwing', 'coreLoopReserveShare', 'coreLoopStrikeShare', 'coreLoopBoldAbove', 'coreLoopVaSeconds', 'coreLoopVaSlack', 'coreLoopVaWornShare', 'coreLoopDefenceRatio', 'coreLoopFleetHoldSeconds', 'coreLoopDivisionMinShips', 'coreLoopAssaultRatio', 'coreLoopAssaultFloor', 'coreLoopPlaceDefenceWorth', 'placesHomeEdgeBias', 'placesBrokenBonus', 'coreLoopStreamWeeks', 'coreLoopStreamMinShips', 'coreLoopLineKeep', 'coreLoopLineSeconds', 'coreLoopLineLooks', 'coreLoopLineDepth', 'coreLoopLineStep', 'coreLoopLineWindow', 'coreLoopTipRatio', 'coreLoopClearSeconds', 'coreLoopBackSeconds', 'coreLoopHoldSeconds', 'coreLoopBerths', 'divisionMergeSlack', 'swarmNestRetakeKeep', 'swarmGrowWindowWeeks', 'swarmGrowLowLoss', 'swarmGrowHighLoss', 'swarmGrowFromShare', 'swarmGrowStep', 'swarmGrowSmallCut', 'swarmGrowBigGain', 'swarmSpreadWeeks', 'hangarRefillWeeks', 'hangarRestockShare', 'wingMaxTiny', 'wingLaunchRange', 'wingScreenRadius', 'wingStrikeRange', 'wingMaxSmall', 'wingSpread', 'hangarBuildMul', 'swarmMiteRegrowSeconds', 'swarmCraftRegrowSeconds', 'fighterTurnaroundSeconds', 'fighterLaunchSeconds', 'fighterLaunchRange', 'fighterTickSeconds', 'stationFighterGuardRadius', 'droneJamReach', 'droneJamScatterMul', 'droneJamLoseChance', 'dcNoRoomSeconds', 'cmdPaceFormSeconds', 'cmdPaceMinShare', 'cmdPaceLeadSeconds', 'cmdPaceMinMarch', 'divisionSpeedSort', 'divisionSlowBelow', 'divisionFastAbove', 'swarmPaceFormSeconds', 'swarmDrift', 'swarmDivDrift', 'wreckHitShare', 'repairPartsWeeks', 'repairAutoBelow', 'dockQueueWarnSeconds', 'crippledCheckSeconds', 'towSpeedShare', 'towMaxShare', 'towHealthyHull', 'feedHullBelow', 'feedSeconds', 'feedSquadSeconds', 'feedHullShare', 'feedAmmoShare', 'feedGrabRange', 'feedHungryHull', 'feedHungryAmmo', 'feedHatchlingRange', 'swarmInfestTierGain', 'swarmInfestGrowShare', 'swarmInfestStartShare', 'swarmSurfaceInfest', 'swarmBurnPerDps', 'swarmBurnHotMul', 'swarmBurnPerKill', 'swarmSporeEvery', 'swarmSporeShotsPer', 'swarmSporeDpsPerInf', 'swarmBileEvery', 'swarmBileFrom', 'swarmBileDpsPerInf', 'swarmConvertCap', 'swarmConvertAimShare', 'swarmConvertFromWeek', 'swarmConvertFullWeek', 'swarmConvertDepthShare', 'swarmConvertWaste', 'facingTwoSidedAngle', 'freshSideHoldSeconds', 'crossTEdge', 'crossTCreepFraction', 'crossTWidth', 'crossTTurnEdge', 'placesPicketSpread', 'placesPicketMove', 'placesPicketMax', 'placesWithdrawGatherSeconds', 'ledgerKeepWeeks', 'ledgerWindowWeeks', 'ledgerTargetShare', 'ledgerLineMin', 'ledgerLossMargin', 'ledgerSaveFloor', 'ledgerMinLoss', 'ledgerSurplusShare', 'withdrawRatio', 'withdrawHoldWeeks', 'ledgerAssaultWeeks', 'indDevShareSave', 'indDevShareIdle', 'dirPriorityMul', 'resourceHeldShare', 'devGraceWeeks', 'devCapStart', 'devCapAlien', 'devPotShare', 'devIdleWeeks', 'devMaxBuilds', 'bbAcidSeconds', 'bbAcidMaxPatches', 'bbRegrowQuiet', 'bbRegrowHull', 'bbRegrowPlate', 'bbRegrowHeatStop', 'bbBurstTouch', 'bbBurstDeathReach', 'bbBurstSeek', 'bbVolleySpread', 'bbMissileRetries', 'bbPdRoundsPerShot', 'bbPdFlakRounds', 'bbPdReadyRounds', 'bbPdLaserHeat', 'bbRadiatorFoldSeconds', 'bbSideWeight', 'deflectRatio', 'deflectCallSeconds', 'readyRoundsPerGun', 'boostFuEarth', 'boostFuOther', 'boostGrowth', 'alloysEarthStart', 'alloysEarthRampTo', 'alloysEarthRampWeeks', 'alloysGrowth', 'fissilesGrowth', 'alienAlloysStart', 'alienAlloysGrowth', 'alienAlloysPerStep', 'alienBoostPerStep', 'alienNodeLossShare', 'shipUpkeepMaxShare', 'berthIdleWeeks', 'berthBoostWeeks', 'berthMaxGrowth', 'campaignBuildDays', 'campaignLiveEnterShips', 'civilianNoteWeeks', 'leaderNewsCooldown', 'leaderNewsCombatGap', 'stationRebuildYardBonus', 'stationRebuildSecuredBonus', 'stationRebuildNearShare', 'stationRebuildAlloys', 'cmdAttackMaxSeconds', 'cmdPaceGap', 'radioQuietSeconds', 'cmdSummaryMinutes', 'designRemarkSeconds', 'cmdReviewBattles', 'huntMaxShips', 'huntGraceSeconds', 'pursuitFleeingBonus', 'kiteDiscount', 'dangerBoldSwing', 'dangerNoiseMax', 'dangerConeSeconds', 'placesAttackStallSeconds', 'campaignAttackStallSeconds', 'campaignStragglerShips', 'campaignStragglerShare', 'campaignStragglerSeconds', 'campaignStandoffSeconds', 'campaignStandoffWeeks', 'campaignRetakeWeeks', 'comebackMassWeeks', 'alienGarrisonCap', 'campaignFallenMax', 'campaignPoolCap', 'campaignGarrisonCap', 'campaignStartOwnShips', 'campaignAlienGarrison', 'campaignAdvanceKeep', 'campaignAdvanceRatio', 'campaignAdvanceTake', 'campaignAdvanceAfterWaves', 'campaignAdvanceHoldWeeks', 'campaignRearKeep', 'campaignFrontMoveMinShips', 'campaignFrontMoveShare', 'executiveMassRatio', 'executiveAssaultRatio', 'executiveAssaultMin', 'campaignPriorityWeight', 'alienShoveWeeks', 'alienGatherRatio', 'alienGatherTarget', 'alienGatherMinShips', 'alienGatherMaxWeeks', 'alienPullBackRatio', 'alienStateHoldWeeks', 'alienFirstPool', 'alienWaveJitter', 'alienWarnWeeks', 'alienWaveBoostWeeks', 'alienTargetWeakest', 'alienTargetMain', 'alienFirstWaveWeek', 'minLaunchShips', 'placesHoldClearOdds', 'campaignYardEvery', 'boostPerMarker', 'campaignRefuelShare', 'capitalBuildShare', 'assaultMaxWaitWeeks', 'repairPerWeek', 'campaignDesignBoostPerMass', 'campaignDesignBuildPerCost', 'campaignDesignAlloysShare', 'campaignDesignWeight', 'placesReachShare', 'placesFailRaise', 'placesContestShare', 'aoSecureShare', 'aoLoseShare', 'siegeBoostTrickle', 'boostFootholdShare', 'siegeGrowthFactor', 'siegeResourceFactor', 'placesReportMinutes', 'placesHysteresis', 'placesMaxOpposite', 'internalChance', 'internalFresh', 'externalCover', 'deepBelowHull', 'dcSeconds', 'blastToHull', 'blastToParts', 'profileNudgeMax', 'profileNudgeTurn', 'profileNudgeFiring', 'reactorWallShare', 'trackSquareCut', 'pressDryValue', 'pressFleetRatio', 'pressOdds', 'pressHealthEdge', 'pressOddsHealthy', 'pressDangerShare', 'pressHitChance', 'pressAfter', 'pressProgress', 'pressHold', 'pressStep', 'pressRingMin', 'lockFormShare', 'looseJitter', 'looseRein', 'lockSettleSeconds', 'lockRein', 'lockBreakHull', 'lockMinShare', 'closeRanksDelay', 'mergeBelow', 'mergeMaxOdds', 'disbandAt', 'stragglerSeconds', 'divisionLeash', 'pursuitBase', 'formBeforeAttack', 'gatherSeconds', 'fallenKeep', 'topUpBelow', 'stagingContactSeconds', 'stagingMaxWait', 'minNewSquadron', 'entryDangerRatio', 'entryCheckFactor', 'entryRetrySeconds', 'rallyInset', 'joinWornBelow', 'survivorEdgeMargin', 'flagKilled', 'flagWounded', 'flagSurviveSwing', 'woundedSkillPenalty', 'woundedBattles', 'woundedWeeks', 'scarShakenCombatMinutes', 'replacementDelay', 'handoverSeconds', 'standInSkill', 'pinRenewSeconds', 'divisionTaskMinSeconds', 'rotateWornShare', 'divisionRefuseOdds', 'divisionRallyOdds', 'divisionCounterPressure', 'mainEffortMinOdds', 'mainEffortFreeRein', 'pinRenewFactor', 'supportSeconds', 'supportMaxTravelSeconds', 'divisionTargetBonus', 'localAttackOdds', 'memberCompactShare', 'recruitAxisSpread', 'recruitSkillLow', 'recruitSkillHigh', 'rosterAxisLow', 'rosterAxisHigh', 'skillPerLevel', 'readinessXpPerRepair', 'medalSkillAdd', 'scarShakenBoldness', 'repertoirePull', 'spawnEdgeMargin', 'doctrinePull', 'matchupPull', 'experimentMinSeconds', 'experimentCooldown', 'tacticLearnStep', 'tacticWeightMax', 'exploreLearnBoost', 'spawnBandWidth', 'spawnVerticalMargin', 'shieldRechargeDelay', 'minArmorPassFraction', 'separationStrength',
   'separationMaxStepFraction', 'reengageMinGap', 'kiteEnterFactor', 'kiteExitFactor', 'kiteBackSpeed', 'debugMaxLines', 'formationHoldFraction', 'formationPaceMin',
   'formationBreakAngle', 'formationBreakSeconds', 'formationPassBend', 'leaderCloserMin', 'escortHoldFraction', 'escortStandOff', 'flankMarginFactor', 'flankAlong', 'flankContactFactor', 'flankArriveFactor', 'flankMapMarginFactor',
   'shotLengthSizes', 'minShipScreenPixels', 'maxTriangleShips', 'defaultReengage', 'defaultSeed',
@@ -24236,7 +24506,7 @@ const STATION_FRAMES = [
 //
 //   (v30 A1, the Tier 0/1 parts: notes/plans/weapons/tier01-content-spec.md is THE SPEC; notes/v30/a1-part-model.md says what this step built.)
 //   (v30 S1, the Swarm's parts: notes/plans/aliens/swarm-tier01.md section 4 is their spec. The alien rows are renumbered to it, with three new parts (bile
-//    spitter, spine thrower, burst sac); chitin is Regrowing and NOT Deflecting; the pulse sac pushes at x1.0; alien frames weigh 0.8 of a human frame's
+//    spitter, spine thrower, burst sac); chitin is Regrowing (and, since v368.0, Deflecting like every plate); the pulse sac pushes at x1.0; alien frames weigh 0.8 of a human frame's
 //    squares (MASS_RULES.alienFrameMul). notes/v30/s1-swarm.md says what changed.)
 //   The old Bureau v2 parts are gone. In their place:
 //   - GUNS, MISSILE LAUNCHERS and LASER EMITTERS are BUILT FROM PICKS, not picked from a list: a gun is a family, a role, a size, a mount and a shell
@@ -25358,7 +25628,7 @@ const ALIEN_TECH_RULES = {
 // THE TWO NEW GUN SHELLS (a pick on every gun, like HE and Flak).
 Object.assign(SHELL_OPTIONS, {
   incend:  { name: 'Incendiary', damageMul: 0.8, traits: ['Heat'],      special: true,
-             text: 'Shells packed with Swarm fat that burns: damage x0.8, Heat. A burning Swarm body stops growing back for a while, and it burns out an infestation twice as fast. Heat-shedding chitin shrugs the fire off. 1.5x the rounds, +25% Alloys.' },
+             text: 'Our own answer to the Swarm: shells filled with a sticky fire that clings to living flesh. Damage x0.8, Heat. A burning Swarm body stops growing back for a while, and the fire burns out an infestation five times as fast. Heat-shedding chitin shrugs the fire off. 1.5x the rounds, +25% Alloys.' },   // (v369.0, Alex 1 Dec) a human invention against the Swarm, not made from Swarm fat; burn rate is SETTINGS.swarmBurnIncendMul (5)
   corrode: { name: 'Corrosive',  damageMul: 0.7, traits: ['Corrosive'], special: true,
              text: 'Shells that carry Swarm acid: damage x0.7, Corrosive. Never turned aside by armour, and the acid keeps eating the plate it lands on until damage control clears it. A Hardened bulkhead keeps it out. 1.5x the rounds, +25% Alloys.' },
   // (v349.2) from the Echo (Residue)
@@ -25372,7 +25642,7 @@ const ALIEN_TECH_PARTS = [
   // ---- from the Swarm (Biomass) ----
   { id: 'plate_regrow', name: 'Regrowing plate', cat: 'defence', sub: 'Armour', line: 'plate_regrow', w: 1, h: 1, sizes: true, maxSize: 5, shrink: false, role: 'armour', cost: 0.8, armourBase: 3, hpMul: 1.5,
     res: 'structure', traits: ['Regrowing'],
-    rule: 'Any size. Grown from Swarm chitin cells on a steel lattice: armour 3 a square x the block\'s side (steel 4) and 1.5 hit points a square. It soaks hits rather than turning them aside, and it grows back once the ship has gone 10 seconds without a hit. Only the plate regrows, never the hull. A Heat hit stops it growing for a while.' },
+    rule: 'Any size. Grown from Swarm chitin cells on a steel lattice: armour 3 a square x the block\'s side (steel 4) and 1.5 hit points a square. Deflecting like every plate (a hit no bigger than its armour does nothing), and it grows back once the ship has gone 10 seconds without a hit. Only the plate regrows, never the hull. A Heat hit stops it growing for a while.' },
   // ---- from the Delvers (Drone cores) ----
   { id: 'plate_layered', name: 'Layered plate', cat: 'defence', sub: 'Armour', line: 'plate_layered', w: 1, h: 1, sizes: true, maxSize: 5, shrink: false, role: 'armour', cost: 1.4, armourBase: 7, hpMul: 1.5, heatCap: 6,
     res: 'structure', traits: ['Spaced', 'Ablative', 'Layered'],
@@ -25861,14 +26131,14 @@ const MODULES_V3 = [
   // (v91, Tier 3 plan s3f) THE SUPERCONDUCTING SHIELDS, the second shield tier, the same shapes as the magnetic ones for x1.5 the Alloys and Antimatter.
   // (v91.1, Alex) No pool either: Magnetic as above, and DEFLECTING with the shield's own armour value (shieldDeflect): a projectile no bigger than it
   // (x SETTINGS.deflectRatio, as for plates) does nothing at all; acid is never deflected (05 resolveHit). The shield line's marks apply to both kinds.
-  { id: 'shield_sc', name: 'Superconducting shield emitter', cat: 'electronics', sub: 'Shields', line: 'shield', w: 3, h: 3, role: 'machine', edge: true, cost: 45, power: -8, powerClass: 'shields', heat: 2, slugCap: 180, shieldDeflect: 15, res: 'magnetic', adv: { antimatter: 1 }, traits: ['Magnetic', 'Deflecting'],
+  { id: 'shield_sc', name: 'Superconducting shield emitter', cat: 'electronics', sub: 'Shields', line: 'shield', w: 3, h: 3, role: 'machine', edge: true, cost: 45, power: -8, powerClass: 'shields', heat: 2, slugCap: 180, shieldDeflect: 15, res: 'magnetic', adv: { antimatter: 1 }, traits: ['Magnetic'],
     rule: 'On the outside. Makes the whole ship Magnetic and Deflecting while it works (no shield points): plasma and particle beams do half damage and cannot melt or kill crew, slugs under 180 damage do three quarters, and any slug of 15 damage or less (after that) bounces off. Lasers, Swarm acid and missiles are not stopped. Uses 1 Antimatter. (Research: Superconducting shields.)' },
-  { id: 'shield_sc_array', name: 'Superconducting shield array', cat: 'electronics', sub: 'Shields', line: 'shield', w: 6, h: 6, role: 'machine', edge: true, cost: 180, power: -36, powerClass: 'shields', heat: 6, crew: 2, slugCap: 550, shieldDeflect: 40, res: 'magnetic', adv: { antimatter: 3 }, traits: ['Magnetic', 'Deflecting'],
+  { id: 'shield_sc_array', name: 'Superconducting shield array', cat: 'electronics', sub: 'Shields', line: 'shield', w: 6, h: 6, role: 'machine', edge: true, cost: 180, power: -36, powerClass: 'shields', heat: 6, crew: 2, slugCap: 550, shieldDeflect: 40, res: 'magnetic', adv: { antimatter: 3 }, traits: ['Magnetic'],
     rule: 'On the outside. The great field: Magnetic and Deflecting while it works. Plasma and particle beams do half damage, slugs under 550 damage do three quarters, and any slug of 40 damage or less (after that) bounces off. Lasers, Swarm acid and missiles are not stopped. Uses 3 Antimatter. (Research: Superconducting shields.)' },
   // ---- Armour and bulkheads (s3.2, s3.3, s4.1): plates are size pieces up to 5 x 5; armour a square = the base x the block's side; mass +1 per 4 armour. Bulkheads +0.5 mass a square. ----
   // (v345.0, Alex 26 Nov 2026) DEFLECTING on a plate now names what every plate does (no floor: a hit no bigger than the armour on its line does
   // nothing), as the tooltip to the player: "we will use the deflecting trait to describe what it is that armor does". It adds no rule of its own.
-  { id: 'armour', name: 'Steel plate', cat: 'defence', sub: 'Armour', line: 'plate', w: 1, h: 1, sizes: true, maxSize: 5, shrink: false, role: 'armour', cost: 1, armourBase: 4, res: 'structure', traits: ['Deflecting'],
+  { id: 'armour', name: 'Steel plate', cat: 'defence', sub: 'Armour', line: 'plate', w: 1, h: 1, sizes: true, maxSize: 5, shrink: false, role: 'armour', cost: 1, armourBase: 4, res: 'structure',
     rule: 'Any size up to 5 x 5. Armour a square = 4 x the block\'s side (a 3 x 3 block is 12 a square). Deflecting: a hit no bigger than the armour on its line does nothing at all. Mass +1 per 4 armour.' },
   { id: 'plate_spaced', name: 'Spaced plate', cat: 'defence', sub: 'Armour', line: 'plate', w: 1, h: 1, sizes: true, maxSize: 5, shrink: false, role: 'armour', cost: 1.2, armourBase: 4, res: 'structure', traits: ['Spaced'],
     rule: 'Any size. Steel with a gap behind it: stops Piercing.' },
@@ -25876,11 +26146,11 @@ const MODULES_V3 = [
     rule: 'Any size. Bursts outward once against an incoming missile.' },
   { id: 'plate_ablative', name: 'Ablative plate', cat: 'defence', sub: 'Armour', line: 'plate', w: 1, h: 1, sizes: true, maxSize: 5, shrink: false, role: 'armour', cost: 1.6, armourBase: 4, hpMul: 2, res: 'structure', traits: ['Ablative'],
     rule: 'Any size. Against lasers and plasma: while it is in the line of fire there is no internal damage, no Focus and no heating; it takes the beam on its own hit points (about 2x steel\'s). In the outer belt it also halves a Nuclear warhead. (Research: after Infrared lasers.)' },
-  { id: 'iridiumplate', name: 'Iridium plate', cat: 'defence', sub: 'Armour', line: 'plate', markLine: 'iridium', w: 1, h: 1, sizes: true, maxSize: 5, shrink: false, role: 'armour', cost: 2.8, armourBase: 8, iridium: 0.1, res: 'structure', traits: ['Deflecting'],
+  { id: 'iridiumplate', name: 'Iridium plate', cat: 'defence', sub: 'Armour', line: 'plate', markLine: 'iridium', w: 1, h: 1, sizes: true, maxSize: 5, shrink: false, role: 'armour', cost: 2.8, armourBase: 8, iridium: 0.1, res: 'structure',
     rule: 'Any size. Twice steel\'s armour. Uses 1 Iridium for every 10 squares (a 5 x 5 block 2.5). (Research: Iridium plate. A Luna Iridium find starts it half researched.)' },
   // (v91, Tier 3 plan s3g) the nanolaminate: base 12 (steel 4, iridium 8), lighter than iridium (armourMassMul: its mass per armour is half the rule's,
   // so +0.5 a square over steel where iridium is +1), (v96) Rare earths 1 per 10 squares like Iridium plate, its own mark line for the kit (markLine 'nano': Nanolaminate Mk II)
-  { id: 'plate_nano', name: 'Nanolaminate plate', cat: 'defence', sub: 'Armour', line: 'plate', markLine: 'nano', w: 1, h: 1, sizes: true, maxSize: 5, shrink: false, role: 'armour', cost: 6, armourBase: 12, armourMassMul: 0.5, rareEarths: 0.1, res: 'structure', traits: ['Deflecting'],
+  { id: 'plate_nano', name: 'Nanolaminate plate', cat: 'defence', sub: 'Armour', line: 'plate', markLine: 'nano', w: 1, h: 1, sizes: true, maxSize: 5, shrink: false, role: 'armour', cost: 6, armourBase: 12, armourMassMul: 0.5, rareEarths: 0.1, res: 'structure',
     rule: 'Any size. Three times steel\'s armour at half iridium\'s extra weight: 1 Rare earth for every 10 squares. Deflecting. (Research: Nanolaminate plate.)' },
   { id: 'bulkhead', name: 'Bulkhead', cat: 'defence', sub: 'Bulkheads', line: 'bulkhead', w: 1, h: 1, sizes: true, shrink: false, role: 'armour', mass: 0.5, cost: 0.8, blocksBlast: true, res: 'structure', traits: [],
     rule: 'Any size. 0.5 mass a square. Stops a chain explosion spreading past it, and shields a room from the reactor beside it.' },
@@ -25895,7 +26165,7 @@ const MODULES_V3 = [
   //      the spine ballista (4 x 1) a culverin. Acid (Corrosive) splashes: Deflecting steel never stops it, and it leaves an acid patch that eats the plate (section 5vb).
   //      Grown weapons need no ammunition and make no heat (the body sheds it), which is the Swarm's edge; the bile lance alone draws power. Brood sacs house 4 a
   //      square and a regrowth vat keeps 100 alive (a human 3 x 3 life support's figure), since the hull's own crew (HULL_CLASS_RULES) counts for the Swarm's bodies too.
-  //      Chitin is NOT Deflecting (it soaks, it does not bounce); chitin, vats and every Swarm body are Regrowing (they heal after 10 s without a hit: section 5vb). ----
+  //      (v368.0) Chitin is Deflecting like every plate since v345.0 (it was NOT before, when Deflecting was a rule of its own); chitin, vats and every Swarm body are Regrowing (they heal after 10 s without a hit: section 5vb). ----
   { id: 'hivenode', name: 'Hive node', cat: 'crew', sub: 'Bridges', line: 'alien', w: 4, h: 4, role: 'room', bridge: true, cost: 24, power: 0, powerClass: 'bridge', crew: 4, houses: 10, res: 'bio', alien: true,
     rule: 'A Swarm ship\'s mind: it needs no power. Every swarm body needs exactly one.' },
   { id: 'broodsac', name: 'Brood sac', cat: 'crew', sub: 'Crew', line: 'alien', w: 1, h: 1, sizes: true, sizeBonus: true, role: 'room', cost: 0.6, houses: 4, crew: 0, res: 'bio', alien: true,
@@ -25937,12 +26207,12 @@ const MODULES_V3 = [
     weapon: { damage: 30, damageType: 'kinetic', range: 2800, fireRate: 0.2, arc: 360, ammo: '', power: 1 },
     rule: 'On the outside of a big body: a muscle that hurls a bone spike all round and very far, every 5 seconds (a culverin\'s long, slow reach). Point defence cannot stop it. Grown: no ammunition and no power. Big bodies only.' },
   { id: 'chitin', name: 'Chitin plate', cat: 'defence', sub: 'Armour', line: 'alien', w: 1, h: 1, sizes: true, maxSize: 5, shrink: false, role: 'armour', cost: 0.6, armourBase: 3, hpMul: 1.5, res: 'bio', alien: true, traits: ['Regrowing'],
-    rule: 'Any size. Lighter than steel (armour 3 a square x the block\'s side, against steel\'s 4) and tougher (1.5 hit points a square): it soaks hits rather than stopping them (NOT Deflecting: a small shell still bites), and it grows back (Regrowing: 2% a second after 10 s without a hit).' },
+    rule: 'Any size. Lighter than steel (armour 3 a square x the block\'s side, against steel\'s 4) and tougher (1.5 hit points a square): Deflecting like every plate (a hit no bigger than its armour does nothing), and it grows back (Regrowing: 2% a second after 10 s without a hit).' },
   // (v69, Tier 2 plan s5c, Alex's P2) HEAT-SHEDDING CHITIN: the Swarm's counter to our lasers. The same plate as chitin, but a laser beam's heat goes into
   //      the plate, which glows and sheds it into space: while a standing plate of it lies on the beam's line, the ship hit takes none of the beam's heat
   //      (no internal heating, and its Regrowing is not burnt off) and the beam builds only half its Focus (x0.5). It still grows back (Regrowing).
   { id: 'chitin_shed', name: 'Heat-shedding chitin', cat: 'defence', sub: 'Armour', line: 'alien', w: 1, h: 1, sizes: true, maxSize: 5, shrink: false, role: 'armour', cost: 0.6, armourBase: 3, hpMul: 1.5, res: 'bio', alien: true, traits: ['Regrowing', 'Heat-shedding'],
-    rule: 'Any size. Chitin that takes beams well: a laser hit\'s heat goes into the plate, which glows and sheds it, so the ship is not heated inside and the beam builds only half its Focus. Otherwise chitin: armour 3 a square x the block\'s side, 1.5 hit points a square, not Deflecting, Regrowing.' },
+    rule: 'Any size. Chitin that takes beams well: a laser hit\'s heat goes into the plate, which glows and sheds it, so the ship is not heated inside and the beam builds only half its Focus. Otherwise chitin: armour 3 a square x the block\'s side, 1.5 hit points a square, Deflecting, Regrowing.' },
   // (v69, Tier 2 plan s5c and the spore-field plan, swarm-tier01.md s10) THE SPORE CENSER: an aura of spores 300 around the body. Every enemy missile inside
   //      the cloud loses 3 hit points a second, with no dice: a missile that crosses it fast enough, or is tough enough, gets through. Fields do not stack (a
   //      missile in two clouds takes the strongest), and the cloud weakens with the censer (half damage at half its hit points; gone when it is destroyed).
@@ -26192,7 +26462,7 @@ const MODULES_V3 = [
   { id: 'sy_song', name: 'Power core', cat: 'power', sub: 'Reactors', line: 'alien', w: 3, h: 3, role: 'machine', conducts: true, cost: 30, power: 24, heat: 0, crew: 0, volatile: 0, reactor: true, noBlast: true, res: 'magnetic', alien: true, faction: 'sylph',
     rule: 'A crystal that hums on our gun camera sound: 24 power from a 3 x 3 room, no heat, and it does not blow up when it dies.' },
   { id: 'sy_chrome', name: 'Mirror plate', cat: 'defence', sub: 'Armour', line: 'alien', w: 1, h: 1, sizes: true, maxSize: 5, shrink: false, role: 'armour', cost: 1, armourBase: 3, hpMul: 1.2, res: 'structure', alien: true, faction: 'sylph', traits: [],
-    rule: 'Any size. The Sylphs\' mirror-bright hull: light and tough (armour 3 a square x the block\'s side, 1.2 hit points a square), not Deflecting: the Bubble does the stopping.' },
+    rule: 'Any size. The Sylphs\' mirror-bright hull: light and tough (armour 3 a square x the block\'s side, 1.2 hit points a square), Deflecting like every plate, though the Bubble does most of the stopping.' },
   // (v94, Tier 3 stage 5: faction-modules-t0-t3.md s5b, tier3-numbers-plan.md s5d) THE SYLPH ROLL-OUT PARTS: one tier of equipment, rolled out up the feud
   // ladder (06s): the Glimmer, Kiss torpedo and Mirage on the Courser and Lord's blade; the Barrier array, fuel scoop vanes and Duelist bower on a lord's
   // cruiser and capital; the Sunlance and Choir throne on a prince's ship. Numbers are first placeholders.
@@ -26223,6 +26493,19 @@ for (let k = 0; k < TITAN_SUPER.modules.length; k++) MODULES_V3.push(TITAN_SUPER
 for (let k = 0; k < ALIEN_TECH_PARTS.length; k++) MODULES_V3.push(ALIEN_TECH_PARTS[k]);
 
 // ---- The automatic part: finished numbers per module, mark and size. ----
+// (v368.0, Alex 1 Dec 2026: "the deflecting trait needs to be on all the applicable armor types") Since v345.0 there is no floor: EVERY plate stops a
+// hit no bigger than the armour on its line, and "Deflecting" is the name the player sees for that. It used to be typed by hand on three plates only
+// (steel, iridium, nanolaminate), so every other plate (chitin, layered rock, crystal, mirror, the alien-tech plates ...) did it without showing it.
+// Now it is read off the part itself, so a new plate gets it without anyone remembering to:
+//   - a plate (role 'armour', not a bulkhead) with armour of its own (armourBase above 0) is Deflecting;
+//   - a shield with a Deflecting value of its own (shieldDeflect above 0: slugs no bigger than it bounce off) is Deflecting.
+// Deflecting goes after the row's own traits (a plate's special trait stays first). Bulkheads have no armour, so they are not Deflecting.
+function partDeflects(m) {
+  return !!m && ((m.role === 'armour' && !m.blocksBlast && m.armourBase > 0) || m.shieldDeflect > 0);
+}
+function partAddDerivedTraits(m) {
+  if (partDeflects(m) && m.traits.indexOf('Deflecting') < 0) m.traits.push('Deflecting');
+}
 const MODULE_BY_ID = {};
 (function () {
   for (let k = 0; k < MODULES_V3.length; k++) {
@@ -26235,6 +26518,7 @@ const MODULE_BY_ID = {};
     if (m.sizes) { m.w = 1; m.h = 1; if (!m.maxSize) m.maxSize = 3; }
     if (!m.w) m.w = 1; if (!m.h) m.h = 1;
     if (!m.traits) m.traits = [];
+    partAddDerivedTraits(m);                               // (v368.0) traits that come from the part's own numbers (Deflecting), never a hand-kept list
     if (!m.res || !MARK_RESOURCES[m.res]) m.res = 'general';
     if (!m.line) m.line = m.id;
     if (m.hpMul === undefined) m.hpMul = 1;
@@ -40258,8 +40542,10 @@ function drawPlaces(w, h, z, outlineOnly) {
 //   * BURNING IT OUT. Each of our ships inside the place's circle that has no ship to shoot fires at the surface: it burns swarmBurnPerDps a second for each
 //     point of its damage a second, twice that (swarmBurnHotMul) for its Heat and Blast weapons. Each Swarm ship we kill inside the circle takes
 //     swarmBurnPerKill x its value with it.
-//   * IT GROWS BACK. With none of our ships inside, it grows from nothing to full in swarmRegrowSeconds of battle.
-//     (v352.0) In a war only as far as its nest has grown by the week (06q2 swarmInfestTopOf): a new nest is weak and stays weak for weeks.
+//   * IT NEVER HEALS (v371.0, Alex 1 Dec 2026: "it shouldnt heal at all, only grow at the normal rate to its cap"). With none of our ships inside it
+//     grows at the nest's one normal pace, swarmInfestGrowShare of its cap a war week (swarmInfestGrowPerSecond), and no faster, whether it was burnt
+//     or not. What we burn stays burnt, so a siege can chip a nest down over several visits. (Before: a place grew back from nothing to full in
+//     swarmRegrowSeconds, 10 battle minutes, which undid a whole visit's burning within half a war week.)
 //   * THE SURFACE FIRES BACK (not a target of its own): SPORE BATTERIES, a volley of acid spores every swarmSporeEvery seconds at random ships of ours
 //     inside the circle, and BILE GEYSERS, one big gout of corrosive acid every swarmBileEvery seconds at our biggest ship inside. Both hit harder the
 //     more infestation is left, so a burnt-down place barely fires. Their hits are credited to the 'swarm_surface' row ("Infested surface", 35f9).
@@ -40320,7 +40606,14 @@ function swarmSurfaceOwnerChanged(p, side) {
   }
 }
 
-// ---- Burning and growing back (every place tick, from 06b updatePlaces) ----
+// ---- Burning and growing (every place tick, from 06b updatePlaces) ----
+// (v371.0) THE ONE GROWTH PACE: how much infestation a place grows a battle second, swarmInfestGrowShare of its cap each war week
+// (a war week is 24 / warHoursPerBattleSecond battle seconds, 1,200 now). The same in a war and in a setup battle; the war's dawn growth (06q2) is this
+// same pace for the nests not in the live battle.
+function swarmInfestGrowPerSecond(p) {
+  const week = 24 / Math.max(1e-9, SETTINGS.warHoursPerBattleSecond);
+  return p.infestCap * Math.max(0, SETTINGS.swarmInfestGrowShare || 0) / week;
+}
 // How much a ship of side + type `st` burns a second: its damage a second x swarmBurnPerDps, its Heat and Blast weapons counting swarmBurnHotMul times.
 const swarmBurnRates = [];
 function swarmBurnRateOf(st) {
@@ -40359,10 +40652,7 @@ function swarmSurfaceTick(dt) {
   for (const p of live) {
     const was = p.infest;
     if (p.infest > 0 && p.burnNow > 0) p.infest = Math.max(0, p.infest - p.burnNow * dt);
-    else if (p.shipsIn[BLUE] === 0 && p.infest < p.infestCap) {
-      const top = swarmWarOn() && typeof swarmInfestTopOf === 'function' ? swarmInfestTopOf(p.id, p.infestCap) : p.infestCap;   // (v352.0) in a war: only as far as its nest has grown (06q2)
-      if (p.infest < top) p.infest = Math.min(top, p.infest + p.infestCap * dt / Math.max(1, SETTINGS.swarmRegrowSeconds));
-    }
+    else if (p.shipsIn[BLUE] === 0 && p.infest < p.infestCap) p.infest = Math.min(p.infestCap, p.infest + swarmInfestGrowPerSecond(p) * dt);   // (v371.0) the normal pace only: no healing
     if (p.infest < 0.05 && was >= p.infest) p.infest = 0;
     if (was > 0 && p.infest <= 0) swarmSurfaceState(p, 'burnt out');
     else if (!(was > 0) && p.infest > 0) swarmSurfaceState(p, 'is growing back');
@@ -40475,7 +40765,8 @@ function swarmSurfaceLabel(p) {
 //   * NOT while a station of ours stands there (the Swarm must destroy it first, as before), and NOT at a place where our people live (Earth, a colony):
 //     those fall as they always did (the bombardment, the old capture clock).
 //   * The Swarm's own capture clock is off wherever seeding applies (06b updatePlaces asks swarmSeedInsteadOfClock).
-//   * A SWARM PLACE WE ARE BURNING: a Swarm body with nothing to shoot inside it crashes too, and puts some infestation back.
+//   * (v371.0) NO MORE DIVING INTO A SWARM PLACE WE ARE BURNING. Until v371.0 an idle Swarm body inside one crashed and put infestation back, a quick
+//     refill on top of the nest's normal growth. Alex, 1 Dec 2026: the infestation "shouldnt heal at all, only grow at the normal rate to its cap".
 //   ONLY IN A WAR against the Swarm (a setup-screen battle and the Last Stand keep the capture clock).
 //   The war's side (which places the Swarm goes for, the seeder packs it sends) is 06q3.
 //   Hooks: 06b (makePlaceState's fields, updatePlaces calls swarmSeedTick and asks swarmSeedInsteadOfClock, the label). Check: tools/v352.0/swarm-opening-check.js
@@ -40505,7 +40796,7 @@ function swarmSeedFirstInfest(p) {
   const cap = p.infestCap > 0 ? p.infestCap : SETTINGS.swarmSurfaceInfest;
   if (swarmWarOn() && typeof campaignNestSync === 'function') {
     const row = campaignPlaceRow(campaignAoOf(p.id), p.id);
-    if (row) row.owner = RED;                                    // (the war's row follows at once, so the nest is founded now: with part of what it had, on a retake)
+    if (row) row.owner = RED;                                    // (the war's row follows at once, so the nest is founded now, small: v371.0 also on a retake)
     const n = campaignNestSync(p.id);
     if (typeof swarmRedPulseMark === 'function') swarmRedPulseMark(p.id);   // (the war map pulses it)
     if (n && n.live && n.inf > 0) return Math.min(cap, n.inf);
@@ -40523,8 +40814,8 @@ function swarmSeedTick(dt) {
     const p = battlePlaces[k];
     swarmSeedIdle[k] = -1; swarmSeedBurnNow[k] = 0;
     if (!(p.seed > 0)) p.seed = 0;
-    // a place to look at: Swarm bodies inside one it may seed, seed lying on one, or a Swarm place we are burning
-    p.seedLook = (p.shipsIn[RED] > 0 && (swarmSeedPlaceOk(p) || (p.owner === RED && p.burnNow > 0 && p.infest < p.infestCap))) || p.seed > 0;
+    // a place to look at: Swarm bodies inside one it may seed, or seed lying on one
+    p.seedLook = (p.shipsIn[RED] > 0 && swarmSeedPlaceOk(p)) || p.seed > 0;
     if (p.seedLook) any = true;
   }
   if (!any) return;
@@ -40552,18 +40843,7 @@ function swarmSeedTick(dt) {
     const p = battlePlaces[k];
     if (!p.seedLook) continue;
     const i = swarmSeedIdle[k];
-    // a Swarm place we are burning: an idle body dives in and puts some infestation back
-    if (p.owner === RED) {
-      if (i >= 0 && simTime >= (p.seedNext || 0) && p.burnNow > 0 && p.infest < p.infestCap) {
-        p.seedNext = simTime + Math.max(0.1, S.swarmSeedEvery);
-        const add = swarmSeedOfShip(i) / Math.max(0.1, S.swarmSeedTake) * p.infestCap * Math.max(0.01, S.swarmInfestStartShare || 0.1);
-        swarmSeedCrash(p, i);
-        const was = p.infest;
-        p.infest = Math.min(p.infestCap, p.infest + add);
-        if (!(was > 0) && p.infest > 0) swarmSurfaceState(p, 'is seeded again');
-      }
-      continue;
-    }
+    if (p.owner === RED) continue;                              // (v371.0) a Swarm place of its own: nothing to seed (no more diving in to put infestation back)
     if (swarmSeedBurnNow[k] > 0) p.seed = Math.max(0, p.seed - swarmSeedBurnNow[k] * dt);
     else if (i < 0 && p.shipsIn[RED] === 0) p.seed = Math.max(0, p.seed - Math.max(0.1, S.swarmSeedTake) * dt / Math.max(1, S.swarmSeedFadeSeconds));
     if (i < 0 || !swarmSeedPlaceOk(p) || simTime < (p.seedNext || 0)) continue;
@@ -59811,7 +60091,7 @@ const RESEARCH_PROJECTS = [
   //  (Alex 29 Nov). The Echo track
   //  (Residue) cannot fill yet: the Echo are not an enemy a campaign can be fought against (02c-2b ALIEN_TECH_SALVAGE.echo).
   // ---- the Swarm (Biomass) ----
-  { id: 'at_incend',  name: 'Incendiary shells',         branch: 'guns', step: 2, kind: 'option', needs: [], race: 'swarm', track: 10000, tags: ['Guns'], uses: [], text: 'Shells packed with the fat of Swarm bodies. They burn: a burning body stops growing back, and the fire eats out an infestation twice as fast.', spec: 'Gun shell · damage x0.8 · Heat' },
+  { id: 'at_incend',  name: 'Incendiary shells',         branch: 'guns', step: 2, kind: 'option', needs: [], race: 'swarm', track: 10000, tags: ['Guns'], uses: [], text: 'Taking Swarm wrecks apart, our chemists found that Swarm flesh will not grow back where it has burned. Their answer is a shell full of sticky fire. A burning body stops growing back, and the fire burns out an infestation five times as fast.', spec: 'Gun shell · damage x0.8 · Heat' },
   { id: 'at_biocell', name: 'Bio-reactor cell',          branch: 'power', step: 2, kind: 'option', needs: [], race: 'swarm', track: 75000, tags: ['Power'], uses: [], text: 'A Swarm bio-reactor grown on a steel frame. Less power than fission, but no heat at all. It feeds from our fuel tanks, like a rocket.', spec: '4 x 4 · 28 power · no heat · Volatiles' },
   { id: 'at_corrode', name: 'Corrosive shells',          branch: 'guns', step: 3, kind: 'option', needs: [], race: 'swarm', track: 150000, tags: ['Guns', 'Armour'], uses: [], text: 'Shells that carry the Gnawer\'s acid. Armour never turns them aside, and the acid keeps eating the plate after the hit.', spec: 'Gun shell · damage x0.7 · Corrosive' },
   { id: 'at_gene',    name: 'Gene clinic',               branch: 'defence', step: 3, kind: 'option', needs: [], race: 'swarm', track: 250000, tags: ['Crew safety'], uses: [], text: 'The Swarm grows bodies that shrug off radiation. A clinic that edits our crews the same way.', spec: '2 x 2 · the crew immune to radiation' },
@@ -62449,14 +62729,12 @@ function campaignNestSync(placeId) {
   if (held && !(n && n.live)) {
     const keep = Math.max(0, Math.min(1, SETTINGS.swarmNestRetakeKeep || 0));
     const age = n && n.lostAge > 0 ? n.lostAge * keep : 0;
-    const lostInf = n && n.lostInf > 0 ? n.lostInf : 0;
     n = s.nests[placeId] = { since: Math.round((week - age) * 1000) / 1000, live: true, lostAge: n ? n.lostAge : -1 };
-    if (lostInf > 0) n.lostInf = lostInf;
-    if (typeof swarmInfestFound === 'function') swarmInfestFound(placeId, n);   // (v149.0) its infestation starts small, or at part of what it had (06q2)
+    if (typeof swarmInfestFound === 'function') swarmInfestFound(placeId, n);   // (v149.0) its infestation starts small (v371.0: also on a retaken place, 06q2)
     if (age > 0) campaignLog('nest', 'The Swarm takes back ' + swarmPlaceName(placeId) + ': its old nest there is ' + plural(Math.floor(age), 'week') + ' old again.');
   } else if (!held && n && n.live) {
     n.live = false; n.lostAge = Math.max(0, Math.round((week - n.since) * 1000) / 1000);
-    if (n.inf > 0) { n.lostInf = n.inf; n.inf = 0; }                       // (v149.0) its infestation is gone, but remembered for a retake (06q2)
+    if (n.inf > 0) n.inf = 0;                                                // (v149.0) its infestation is gone (v371.0: and not given back on a retake)
   }
   return n;
 }
@@ -62617,7 +62895,7 @@ Object.assign(CAMPAIGN_API, {
 //     speed governor, 31c LAST_STAND.governor, spends a wave on fewer bigger ships near its cap), enough to bring the count back down; and (b) from war week
 //     swarmConvertFromWeek, a steady share of the small ships that could convert, rising to swarmConvertDepthShare by swarmConvertFullWeek.
 //
-//   THE STATE: each nest (campaign.swarm.nests[placeId], 06q) carries `inf` (its infestation now) and `lostInf` (what it had when it was lost);
+//   THE STATE: each nest (campaign.swarm.nests[placeId], 06q) carries `inf` (its infestation now; v371.0: `lostInf` and `top` are gone);
 //   campaign.swarm.convert = { week, rows: [{ from, to, used, made }] } is the last week's conversion, for the tests and the log.
 //   Hooks elsewhere: 06d2 (the atlas's gravity), 06q (campaignNestSync calls swarmInfestFound; campaignNestMayHatch and campaignNestBiggest ask
 //   swarmGravityLets; swarmNestLine adds swarmLifeLine; campaignSwarmDawn calls campaignSwarmLifeWeek), 06f (campaignYardShare), 01 (the settings).
@@ -62656,21 +62934,13 @@ function swarmInfestCapOf(placeId) {
   const tier = typeof campaignDevTier === 'function' && campaign && campaign.dev ? Math.max(1, campaignDevTier(placeId)) : 1;
   return Math.round(base * (1 + Math.max(0, S.swarmInfestTierGain || 0) * (tier - 1)) * 10) / 10;
 }
-// A nest is founded (06q campaignNestSync): its infestation starts small, or, on a place the Swarm held before, at part of what it had there.
+// A nest is founded (06q campaignNestSync): its infestation starts small, swarmInfestStartShare of its cap. (v371.0) Also on a place the Swarm held
+// before: it used to start again at swarmNestRetakeKeep (half) of what it had when it was lost, a jump back no faster growth could make. Now a retaken
+// place starts small like any new nest and grows at the normal pace (its nest's age still comes back by swarmNestRetakeKeep, 06q).
 function swarmInfestFound(placeId, n) {
-  const S = SETTINGS, cap = swarmInfestCapOf(placeId), start = cap * Math.max(0, S.swarmInfestStartShare || 0);
-  const keep = Math.max(0, Math.min(1, S.swarmNestRetakeKeep || 0)), back = n.lostInf > 0 ? n.lostInf * keep : 0;
-  n.inf = Math.round(Math.min(cap, Math.max(start, back)) * 10) / 10;
-  n.top = n.inf;                                               // (v352.0) how far it has grown: what it may grow back to in a battle (swarmInfestTopOf)
-}
-// (v352.0, 06b2 swarmSurfaceTick) HOW FAR A NEST HAS GROWN: the most infestation it may grow back to in a live battle. Before, a place in the battle grew
-// back to its full cap in swarmRegrowSeconds whatever its nest's age, so on the long map (one battle that never ends) every new nest was full within
-// half a week and the weekly growth below did nothing. Now the weekly growth raises this level, and the battle regrows only up to it: a new nest is
-// weak and grows at the war's pace. A nest from a save before v352.0 has no level: it keeps the full cap.
-function swarmInfestTopOf(placeId, cap) {
-  const n = campaign && campaign.swarm ? campaign.swarm.nests[placeId] : null;
-  if (!n || !n.live || !(n.top >= 0)) return cap;
-  return Math.min(cap, n.top);
+  const cap = swarmInfestCapOf(placeId);
+  n.inf = Math.round(Math.min(cap, cap * Math.max(0, SETTINGS.swarmInfestStartShare || 0)) * 10) / 10;
+  delete n.top; delete n.lostInf;                              // (v371.0) left by older saves: no longer used
 }
 // A place's infestation now (0: no living Swarm nest there).
 function swarmInfestOf(placeId) {
@@ -62680,16 +62950,20 @@ function swarmInfestOf(placeId) {
   if (!(n.inf >= 0)) swarmInfestFound(placeId, n);   // (a nest from a save before v149.0)
   return n.inf;
 }
-// Each war week: every living nest's infestation grows toward its cap (a cap that fell, with the tier, brings it down).
+// Each war week: every living nest's infestation grows toward its cap by swarmInfestGrowShare of it (a cap that fell, with the tier, brings it down).
+// (v371.0) A nest whose place is in the live battle is left out: the battle grows it at this same pace, second by second (06b2
+// swarmInfestGrowPerSecond), and its number comes back here from the battle. Before, the dawn's growth here was written over by the battle's own number,
+// so the only growth a live place had was the battle's quick regrowth (gone in v371.0: the infestation never heals).
 function swarmInfestGrowWeek() {
   const s = swarmState(), share = Math.max(0, SETTINGS.swarmInfestGrowShare || 0);
+  const live = typeof campaignBattleLive === 'function' && campaignBattleLive() && typeof swarmSurfaceOn === 'function' && swarmSurfaceOn();
   for (const id in s.nests) {
     const n = s.nests[id];
     if (!n.live) continue;
     if (!(n.inf >= 0)) swarmInfestFound(id, n);
     const cap = swarmInfestCapOf(id);
-    if (n.top >= 0) n.top = Math.round(Math.min(cap, n.top + cap * share) * 10) / 10;   // (v352.0) it has grown this far (the live battle grows back up to it, 06b2)
-    n.inf = Math.round(Math.min(n.top >= 0 ? n.top : cap, n.inf + cap * share) * 10) / 10;
+    if (live) { const k = placeIndexById(id); if (k >= 0 && battlePlaces[k].owner === RED && battlePlaces[k].infestCap > 0) continue; }
+    n.inf = Math.round(Math.min(cap, n.inf + cap * share) * 10) / 10;
   }
 }
 // (06f campaignYardShare) A Swarm nest's share of the Swarm's Alloys among the yards it builds at: by infestation. null = not this rule (the berths' way).
@@ -93319,12 +93593,34 @@ const CLOSE_ART_KIND = {
   // the Crew CPU Mk II and the small craft hangar use the drawings of their kin. The titans' super parts are drawn by their job (closePartSpec).
   pulsedrive: 'pulse', pulsedrive_h: 'pulse', fusionpulse: 'pulsef', fusionpulse_h: 'pulsef',   // (v181.0) the pulse drives: ship-art.js D.pulse (the plate, rams and feed; 05f-2d moves the plate in battle)
   reactor_fusion_3: 'reactor', reactor_fusion_6: 'reactor', crewcpu_2: 'sensor', smallhangar: 'hangar', fuelline: 'fuelline',
-  // (v349.0, 02c-2b) the alien-tech parts, on the nearest drawing of our own sheet until they get art of their own
-  plate_regrow: 'plate', plate_layered: 'plate', repairdrones: 'dronebay', veil: 'sensor', gracerocket: 'rocket', barrier: 'shield',
-  // (v349.2) the second batch, the same way
-  biocell: 'reactor', mendvat: 'medward', geneclinic: 'medward', plate_crystal: 'plate', gravlance: 'gun', novacell: 'reactor', lightlance: 'emitter',
-  kisstorp: 'launcher', choirlink: 'sensor', plate_phase: 'plate', crossdrive: 'sensor', afterimage: 'sensor', twincore: 'reactor'
+  // (v349.0, 02c-2b) the alien-tech parts. (v367.0) each on its own drawing (ship-art.js v1.3 and v1.8; their kinds are in CLOSE_ART_PICK below)
+  plate_regrow: 'plate', plate_layered: 'plate', repairdrones: 'dronebay', veil: 'veil', gracerocket: 'rocket', barrier: 'barrier',
+  biocell: 'reactor', mendvat: 'medward', geneclinic: 'medward', plate_crystal: 'plate', gravlance: 'gravlance', novacell: 'reactor', lightlance: 'lightlance',
+  kisstorp: 'kisstorp', choirlink: 'choirlink', plate_phase: 'plate', crossdrive: 'crossdrive', afterimage: 'afterimage', twincore: 'reactor',
+  ecm: 'ecm'   // (v367.0) the ECM jammer had the Crew CPU Mk II's drawing
 };
+// (v367.0, Alex 1 Dec: "theres still some unfinished art") WHICH KIND OF ITS DRAWING EACH PLAIN PART IS: one table for every plain part, read by
+// closePartSpec, so a part never borrows another's picture by being left out of a chain of ifs. Each entry is added to the drawing's picks
+// (kind: the drawing's variant; fuel: a tank's fuel). The built parts (guns, launchers, emitters) take theirs from their picks in closePartSpec.
+// tools/v367.0/part-art-check.js fails when two different parts come out as the same picture.
+const CLOSE_ART_PICK = {
+  reactor_fusion: { kind: 'fusion' }, reactor_fusion_3: { kind: 'fusion' }, reactor_fusion_6: { kind: 'fusion' },
+  capacitor_fast: { kind: 'fast' }, capacitor_fast_3: { kind: 'fast' }, capacitor_fast_4: { kind: 'fast' },
+  capacitor_super: { kind: 'super' }, capacitor_super_3: { kind: 'super' }, capacitor_super_4: { kind: 'super' },
+  heatsink_2: { kind: 'ii' }, heatsink_3: { kind: 'cryo' }, shield_sc: { kind: 'super' }, shield_sc_array: { kind: 'super' },
+  tank_vol: { fuel: 'vol' }, tank_fissiles: { fuel: 'fis' }, tank_he3: { fuel: 'he3' },
+  plate_spaced: { kind: 'spaced' }, plate_reactive: { kind: 'reactive' }, plate_ablative: { kind: 'ablative' }, plate_nano: { kind: 'nano' }, iridiumplate: { kind: 'iridium' },
+  bulkhead_hardened: { kind: 'hard' },
+  pd: { kind: 'gun' }, pd_flak: { kind: 'flak' }, pd_laser: { kind: 'laser' }, pd_coil: { kind: 'coil' },
+  dronecpu: { kind: 'drone' }, fusiontorch: { kind: 'torch' }, fusiontorch_l: { kind: 'torch' },
+  // the alien-tech copies
+  plate_regrow: { kind: 'regrow' }, plate_layered: { kind: 'layered' }, plate_crystal: { kind: 'crystal' }, plate_phase: { kind: 'phase' },
+  repairdrones: { kind: 'repair' }, gracerocket: { kind: 'sylph' }, biocell: { kind: 'bio' }, novacell: { kind: 'nova' }, twincore: { kind: 'twin' },
+  mendvat: { kind: 'vat' }, geneclinic: { kind: 'gene' }
+};
+// (v367.0) the launcher's missile as the art sheet's missile words: its shape, then its warhead
+const CLOSE_MISSILE_SHAPE = { penetrating: 'pen', fragmentation: 'frag', blast: 'blast', interceptor: 'int', lance: 'lance', linger: 'linger' };
+const CLOSE_MISSILE_WARHEAD = { nuclear: 'nuc', fusion: 'fusion', antimatter: 'am' };
 // (v58, module-revamp.md s7: looks only) the shape a part's fold-out panels open into: small ones stick straight out, the Standard and Large ones go out
 // on a short boom and open into a T, the Solar array and the Radiator hall open into an H, like the space station's wings
 const CLOSE_PANEL_SHAPE = { solar: 'straight', solar_4: 'T', solar_6: 'T', solar_array: 'H', radiator_s: 'straight', radiator: 'T', radiator_m: 'T', radiator_l: 'H', radiator_drop_s: 'straight', radiator_drop_m: 'T', radiator_drop_l: 'H' };   // (v68) droplets in the T and H shapes too
@@ -93546,9 +93842,9 @@ function closeMakeInfo(rec) {
     parts.push(item);
     if (turning && turrets.length < CLOSE_LOOK.maxTurrets) {
       const gw = s.gunW || s.w, gh = s.gunH || s.h;
-      const gun = kind === 'emitter' ? { d: 'emitter', w: gw, h: gh, nobase: true, kind: spec.kind, wave: spec.wave, lens: spec.lens, opt: spec.opt } : { d: 'gun', w: gw, h: gh, role: spec.role, fam: spec.fam, nobase: true };   // (v90) the Tier 3 picks
+      const gun = closeTurretGunSpec(spec, gw, gh);   // (v367.0) every pick of the part, as the designer draws it too
       item.turret = turrets.length;
-      turrets.push({ k: k, cx: item.cx, cy: item.cy, gun: gun, key: gun.d + '.' + (gun.role || '') + '.' + (gun.fam || gun.kind || '') + (gun.wave || '') + (gun.lens || '') + (gun.opt || '') + '.' + gw + 'x' + gh, rest: CLOSE_DIR_ANGLE[u.dir] || 0, kind: turning });
+      turrets.push({ k: k, cx: item.cx, cy: item.cy, gun: gun, key: closeSpecKey(gun), rest: CLOSE_DIR_ANGLE[u.dir] || 0, kind: turning });
     }
     if (item.radiator || item.solar) { item.edge = closePanelEdge(L, x0, y0, item); radiators.push(item); }   // both have panels that fold out past the hull
     if (kind === 'pd') pds[m.id === 'pd_flak' ? 1 : (m.id === 'pd_laser' ? 2 : (m.id === 'pd_coil' ? 3 : 0))].push(k);
@@ -93640,34 +93936,48 @@ function closePartFacing(u) {
   const q = u.dir >= 0 && u.dir <= 3 ? R2DIR[u.dir] : r;           // (R2DIR turns a direction back into quarter turns too)
   return { q: q, artW: q & 1 ? gh : gw, artH: q & 1 ? gw : gh };
 }
+// (v367.0) A drawing's picks as one key for the picture caches: every field of the spec, so a pick added later is never left out of it.
+function closeSpecKey(sp) { return Object.keys(sp).sort().map(function (k) { return k + '=' + sp[k]; }).join(','); }
+// (v367.0) The gun on a turning mount, drawn alone (no base plate, bow right) at its own squares gw x gh: the part's drawing with all its picks.
+// The battle turns it on the mount each frame; the designer's blueprint lays it on the mount at rest (closeBlueprintDraw).
+function closeTurretGunSpec(spec, gw, gh) { return Object.assign({}, spec, { w: gw, h: gh, nobase: true }); }
+// (v367.0) The SVG of a turning mount at s pixels a square, its gun on it at rest pointing along +x (the way the battle draws it), in a box
+// pad pixels bigger all round so a long barrel can reach past the mount's squares, as it does in battle.
+function closeMountWithGunSVG(sp, turning, s, gw, gh, pad) {
+  const A = SHIP_ART, W = sp.w * s, H = sp.h * s, g = closeTurretGunSpec(sp, gw, gh);
+  const base = A.mountBaseSVG(turning === 'sponson' ? 'turret' : turning, W, H);
+  if (!A.D[g.d]) return A.wrapSVG(base, -pad, -pad, W + pad * 2, H + pad * 2);
+  const px = W / 2 - gw * s * .32, py = H / 2 - gh * s * .5;   // the gun's turning point (a third of the way back) on the mount's middle, as in battle
+  return A.wrapSVG(base + '<g transform="translate(' + px + ' ' + py + ')">' + A.D[g.d](g, s) + '</g>', -pad, -pad, W + pad * 2, H + pad * 2);
+}
 function closePartSpec(u) {
   const s = u.s, m = u.m, o = u.rec.opt || {};
   const kind = m.titanPart ? 'titan' : (CLOSE_ART_KIND[m.id] || '');   // (v116.0) a titan's super part: ship-art.js v1.5 D.titan, drawn by the part's job
   const face = closePartFacing(u);                                    // (v306.0) the drawing's facing and size
   const spec = { d: kind, w: face.artW, h: face.artH, t: CLOSE_ART_CAT[m.cat] || 'def' };
   let turning = '';
+  if (CLOSE_ART_PICK[m.id]) Object.assign(spec, CLOSE_ART_PICK[m.id]);   // (v367.0) a plain part's kind of its drawing, from the one table
   if (kind === 'titan') { spec.kind = m.titanPart.part; if (m.titanPart.core) spec.core = true; }
-  else if (kind === 'reactor') { if (m.id.indexOf('reactor_fusion') === 0) spec.kind = 'fusion'; }   // (v116.0) the fusion reactors' tokamak
   else if (kind === 'gun') {
-    spec.role = GUN_FAMILIES[o.family] && o.family.indexOf('coil') === 0 ? 'coil' : (CLOSE_GUN_ROLE[o.role] || 'can');
-    if (o.family === 'rail' || o.family === 'plasma') spec.fam = o.family;   // (v90) the Tier 3 families (ship-art.js v1.2 p.fam)
+    // (v367.0) the role gives the shape and the family its own look, for every family: before, a coilgun lost its role (all four were one
+    // picture) and the chemical gun was the one every other family fell back to. Chemical guns carry no fam.
+    spec.role = CLOSE_GUN_ROLE[o.role] || 'can';
+    if (o.family && o.family !== 'chem' && GUN_FAMILIES[o.family]) spec.fam = o.family;
     if (s.ringSquares > 0 && s.dir === 'turret') turning = o.mount || 'turret';
   } else if (kind === 'emitter') {
     if (s.ringSquares > 0 && s.dir === 'turret') turning = o.mount || 'turret';
-    if (o.beam === 'pulsed') spec.kind = 'pulse';   // (v87)
+    if (o.beam === 'pulsed') spec.beam = 'pulse';   // (v87; v367.0 its own pick, so a pulsed particle beam shows it too)
     // (v90) the Tier 3 picks on the art sheet's emitter: a particle beam, UV and X-ray, the large lens and huge mirror, adaptive optics and the splitter
+    // (v367.0) and the Tier 2 ones: visible light and the medium lens
     if (o.kind === 'particle') spec.kind = 'particle';
-    if (o.wave === 'uv' || o.wave === 'xray') spec.wave = o.wave;
-    if (o.lens === 'large') spec.lens = 'large'; else if (o.lens === 'huge') spec.lens = 'mirror';
+    if (o.wave === 'visible' || o.wave === 'uv' || o.wave === 'xray') spec.wave = o.wave;
+    if (o.lens === 'medium' || o.lens === 'large') spec.lens = o.lens; else if (o.lens === 'huge') spec.lens = 'mirror';
     if (o.optics === 'adaptive') spec.opt = 'adaptive'; else if (o.optics === 'splitter') spec.opt = 'split';
-  } else if (kind === 'launcher') spec.kind = o.type === 'rapid' ? 'rapid' : (o.type === 'torpedo' ? 'torp' : 'std');
-  else if (kind === 'pd') spec.kind = m.id === 'pd_flak' ? 'flak' : (m.id === 'pd_laser' ? 'laser' : (m.id === 'pd_coil' ? 'coil' : 'gun'));
-  else if (kind === 'cap') spec.kind = m.superCap ? 'super' : (m.fastCap ? 'fast' : '');   // (v87) the fast-discharge kind; (v90) superconducting
-  else if (kind === 'sink') spec.kind = m.id === 'heatsink_2' ? 'ii' : (m.id === 'heatsink_3' ? 'cryo' : '');   // (v87) Heat sink II; (v91) the cryo sink
-  else if (kind === 'shield') spec.kind = m.id === 'shield_sc' || m.id === 'shield_sc_array' ? 'super' : '';   // (v91) the superconducting kind
-  else if (kind === 'tank') spec.fuel = m.id === 'tank_fissiles' ? 'fis' : (m.id === 'tank_he3' ? 'he3' : 'vol');   // (v94.5) Helium-3 tanks get their own look (ship-art.js v1.4)
-  else if (kind === 'plate') spec.kind = m.id === 'plate_spaced' ? 'spaced' : (m.id === 'plate_reactive' ? 'reactive' : (m.id === 'plate_ablative' ? 'ablative' : (m.id === 'plate_nano' ? 'nano' : '')));   // (v91) nanolaminate
-  else if (kind === 'bulkhead') spec.kind = m.id === 'bulkhead_hardened' ? 'hard' : '';
+  } else if (kind === 'launcher') {
+    spec.kind = o.type === 'rapid' ? 'rapid' : o.type === 'torpedo' ? 'torp' : o.type === 'rack' ? 'rack' : o.type === 'rail' ? 'rail' : 'std';   // (v367.0) the rack and rail too
+    const mw = [CLOSE_MISSILE_SHAPE[o.shape], CLOSE_MISSILE_WARHEAD[o.warhead]].filter(Boolean).join(' ');   // (v367.0) the missile shows its shape and warhead
+    if (mw) spec.missile = mw;
+  }
   return { spec: spec, turning: turning, q: face.q };
 }
 
@@ -93677,6 +93987,7 @@ function closePartSpec(u) {
 // part keeps the plain look, and the sheet is drawn again when it arrives.
 // ---------------------------------------------------------------------
 const CLOSE_BLUE_STEPS = [8, 12, 16, 24, 32, 48, 64];
+const CLOSE_BLUE_MOUNT_PAD = 2;   // (v367.0) squares a turning mount's picture reaches past the mount, for the barrel
 let closeBlue = new Map();
 // (v116.0) The enemy's parts (seen in the designer with Unlock all): which drawing of their own art each one uses.
 // Delvers and Sylphs from UI/alien-art.js (ALIEN_ART ... partPicture), the Swarm from UI/swarm-part-art.js (SWARM_PART_ART).
@@ -93735,7 +94046,8 @@ function closeBlueprintDraw(ctx, u, X, Y, w, h, z) {
   }
   const ps = closePartSpec(u), sp = ps.spec;
   if (!sp.d || !SHIP_ART.D[sp.d]) return false;
-  const key = sp.d + '|' + (sp.role || sp.kind || sp.fuel || '') + '|' + (sp.fam || '') + (sp.kind || '') + (sp.wave || '') + (sp.lens || '') + (sp.opt || '') + (sp.core ? '*' : '') + '|' + sp.w + 'x' + sp.h + '|' + (ps.turning || '') + '|' + step;   // (v90) the Tier 3 picks draw differently
+  // (v367.0) the key is every pick of the drawing, so a new pick can never be left out of it (before, the turning gun's family was)
+  const key = closeSpecKey(sp) + '|' + (ps.turning ? ps.turning + (u.s.gunW || u.s.w) + 'x' + (u.s.gunH || u.s.h) : '') + '|' + step;
   let e = closeBlue.get(key);
   if (!e) {
     e = { state: 'busy', c: null };
@@ -93743,16 +94055,23 @@ function closeBlueprintDraw(ctx, u, X, Y, w, h, z) {
     let svg = '';
     try {
       SHIP_ART.setLook('blue');
-      const inner = ps.turning ? SHIP_ART.mountBaseSVG(ps.turning === 'sponson' ? 'turret' : ps.turning, sp.w * step, sp.h * step) : (sp.d === 'radiator' || sp.d === 'solar' || sp.d === 'droplet' ? SHIP_ART.D[sp.d](sp, step, false) : SHIP_ART.D[sp.d](sp, step));
-      svg = SHIP_ART.wrapSVG(inner, 0, 0, sp.w * step, sp.h * step);
+      if (ps.turning) {
+        // (v367.0, Alex 1 Dec: coil guns on turrets looked like chemical guns) a turning mount is drawn WITH ITS OWN GUN on it, from the same
+        // drawing as the battle's turning gun. Before, only the mount's base came from here and the designer drew every gun on it as the same plain box.
+        e.pad = CLOSE_BLUE_MOUNT_PAD;
+        svg = closeMountWithGunSVG(sp, ps.turning, step, u.s.gunW || u.s.w, u.s.gunH || u.s.h, CLOSE_BLUE_MOUNT_PAD * step);
+      } else {
+        const inner = sp.d === 'radiator' || sp.d === 'solar' || sp.d === 'droplet' ? SHIP_ART.D[sp.d](sp, step, false) : SHIP_ART.D[sp.d](sp, step);
+        svg = SHIP_ART.wrapSVG(inner, 0, 0, sp.w * step, sp.h * step);
+      }
     } catch (err) { e.state = 'none'; return false; }
     closeSvgToCanvas(svg, function (c) { e.c = c; e.state = c ? 'ready' : 'none'; if (c && typeof b2Draw === 'function') b2Draw(); });
   }
   if (e.state !== 'ready') return false;
   // turned to the way the part really faces: q quarter turns anticlockwise (its drawing is made pointing along +x; v306.0, closePartFacing)
-  const r = ps.q, aw = (r & 1 ? h : w), ah = (r & 1 ? w : h);
+  const r = ps.q, aw = (r & 1 ? h : w), ah = (r & 1 ? w : h), pd = (e.pad || 0) * (aw / Math.max(1, sp.w));   // (v367.0) a mount's picture reaches past its squares
   ctx.save(); ctx.translate(X + w / 2, Y + h / 2); ctx.rotate(CLOSE_PART_ANGLE[r]);
-  ctx.drawImage(e.c, -aw / 2, -ah / 2, aw, ah);
+  ctx.drawImage(e.c, -aw / 2 - pd, -ah / 2 - pd, aw + pd * 2, ah + pd * 2);
   ctx.restore();
   return true;
 }
@@ -94404,7 +94723,7 @@ function closeKeepCanvas(canvas, key, meta) {
 // (CLOSE_LOOK.keepDrawn). what: everything the picture is drawn from, as text (the art, the design, the size, the livery). It is filed under that and
 // the build's fingerprint (CLOSE_BUILD_PRINT, made by tools/build.js from every source file), so a picture drawn by older art is never read back.
 // cb(pic): the same { canvas, ... } as make() gives (read back: a fresh canvas with the kept measurements), or null when it could not be drawn.
-const CLOSE_BUILD_PRINT = 'b6bdaedc2c60';
+const CLOSE_BUILD_PRINT = 'ab3cd0146ac0';
 function closeKeptPicture(what, make, cb) {
   const fresh = function (key) {
     let pic = null;
@@ -96145,8 +96464,8 @@ function fxGunSalvo(i, grp, target, shots, anyHit, d) {
   if (closeDrawn[i] !== 1 && closeDrawn[target] !== 1) return;
   const si = closeDrawn[i] === 1 ? closeShipWorld(i) : null;
   const q = si ? si.sq : fxSquare(target);
-  let role = 'can', gs = 1;
-  if (si) { const p = si.e.info.parts[grp.parts[0]]; if (p) { role = p.spec.fam === 'rail' || p.spec.fam === 'plasma' ? p.spec.fam : (p.spec.role || 'can'); gs = Math.max(0.6, Math.min(3, Math.sqrt(p.spec.w * p.spec.h) / 2.5)); } }   // (v90) the Tier 3 families' own looks
+  let role = 'can', gs = 1;   // (v367.0) a family with its own shot look (coil, rail, plasma: the spec's fam) wins over the role's
+  if (si) { const p = si.e.info.parts[grp.parts[0]]; if (p) { role = FX_GUN_LOOK[p.spec.fam] ? p.spec.fam : (p.spec.role || 'can'); gs = Math.max(0.6, Math.min(3, Math.sqrt(p.spec.w * p.spec.h) / 2.5)); } }   // (v90) the Tier 3 families' own looks
   else role = DAMAGE_NAMES[grp.d] === 'kinetic' ? 'can' : 'spit';
   const look = FX_GUN_LOOK[role] || FX_GUN_LOOK.can;
   const flak = (grp.traits & BB_TRAIT_BITS.Flak) !== 0, he = (grp.traits & BB_TRAIT_BITS.Blast) !== 0, pierce = (grp.traits & BB_TRAIT_BITS.Piercing) !== 0 || role === 'coil';
@@ -101471,7 +101790,7 @@ function feedbackScreenWords() {
 // Everything the game adds to a note by itself. Each line is a short label and a value.
 function feedbackContext() {
   const c = {};
-  c.build = typeof GAME_VERSION !== 'undefined' ? GAME_VERSION : 'v365.0';
+  c.build = typeof GAME_VERSION !== 'undefined' ? GAME_VERSION : 'v371.0';
   c.where = feedbackScreenWords();
   if (typeof campaign !== 'undefined' && campaign && typeof gameModeNow === 'function' && gameModeNow() === 'campaign') {
     c.warWeek = Math.floor(campaign.week || 0);
@@ -107905,7 +108224,7 @@ const TUTORIAL_AIDE = { name: 'Halloran', role: 'your aide' };
 // How fast a text card types itself (letters a second). With the screen effects off (the Menu's Display), the text is there at once.
 const TUTORIAL_TYPE_CPS = 90;
 
-// THE SCRIPTS. name -> { title (shown on each hint), steps: [ step, ... ], onEnd(ctx) (after the last step: the hand-over) }. 'main' is the tutorial (v27 C3).
+// THE SCRIPTS. name -> { title (shown on each hint), steps: [ step, ... ], onEnd(ctx, why) (after the last step: the hand-over; why = 'done', 'skipped' or 'empty', v366.0) }. 'main' is the tutorial (v27 C3).
 // A STEP (every field but one of target / kind is optional; notes/v27/c1-tutorial-system.md has examples):
 //   id        a short name, unique in the script (a save finds its step again by it)
 //   kind      'hint' (the default) or 'card'
@@ -108665,13 +108984,16 @@ function tutorialGoto(id) {
   tutShow(false); tutSave();
   return true;
 }
-// Ends the tutorial for good (after its last step, or `why` 'skipped' from the debug API): the script's onEnd runs (the hand-over), the layer goes away.
+// Ends the tutorial for good (after its last step, or `why` 'skipped': the field guide's "Skip the guide" button, or the debug API): the script's
+// onEnd runs (the hand-over), the layer goes away.
+// (v366.0, playtest B1) onEnd is told WHY the script ended (its second argument: 'done', 'skipped' or 'empty'), so a script can keep what belongs to
+// finishing it (the field guide's last card, "Back to the war": open the map, let the clock run) from also happening when the player only puts it away.
 function tutorialFinish(why) {
   const t = tutState(), sc = tutScript();
   if (!t) return false;
   t.on = false; t.done = true; t.skipped = why === 'skipped'; t.endWeek = campaign.week;
   tutHide();
-  if (sc && typeof sc.onEnd === 'function') sc.onEnd(tut.ctx || {});
+  if (sc && typeof sc.onEnd === 'function') sc.onEnd(tut.ctx || {}, why || 'done');
   if (sc && sc.free === true) campaignLog('tutorial', why === 'skipped' ? 'The field guide was put away.' : 'The field guide is done.');   // (v315.0, part 4)
   else campaignLog('tutorial', why === 'skipped' ? 'The tutorial was ended early.' : 'The tutorial is over: the war is yours.');
   tutSave();
@@ -109631,7 +109953,10 @@ TUTORIAL_SCRIPTS.loop = {
             'The war will not wait for a perfect ship. A better one every few weeks is how Earth wins.',
       aide: 'The Council meets every week, Chief. They\'ll want to hear from you.', button: 'Back to the war' }
   ],
-  onEnd: function () { tutorialOpen('map'); tutorialClock('run', 1); }
+  // (v366.0, playtest B1: skipping the guide in the Bureau threw the player out of an unsaved design onto the map and set the war running)
+  // Going back to the map and letting the clock run is what the last card's "Back to the war" button promises, so it happens only when the guide
+  // is finished. "Skip the guide" only puts the guide away: the screen the player is on and the war's clock stay exactly as they were.
+  onEnd: function (ctx, why) { if (why === 'skipped') return; tutorialOpen('map'); tutorialClock('run', 1); }
 };
 
 // ---- The field guide's helpers ----
@@ -112266,7 +112591,7 @@ const ST_RACE = {
   swarm:  { code: 'SW', thing: 'body', things: 'Enemy bodies, Swarm', report: 'Enemy body report. Swarm', opened: 'Body recovered and opened', cardFull: 'Body recovered and opened. Click to read.',
             await: 'AWAITING A RECOVERED BODY', photo: 'The recovered body, photographed from the salvage tug at 400. Port side up, nose to the right.', far: 'Long-range photograph. The best we have until a body is recovered.',
             ir: 'The hottest organs show white.', grow: 'Days to grow one', grown: 'grown weapons', partsFound: 'Organs found', part: 'Organ', chart: 'Dissection chart', shellHead: 'Body and shell',
-            shell: 'The shell is chitin: it soaks hits rather than turning them aside, and it grows back.', mind: ['hivenode'], mindWord: function () { return 'its mind'; },
+            shell: 'The shell is chitin: small rounds glance off it as off our plate, and it grows back.', mind: ['hivenode'], mindWord: function () { return 'its mind'; },
             cats: { weapons: 'Weapons', crew: 'Mind, sacs and vats', drives: 'Drive and fuel', power: 'Power', defence: 'Chitin shell', other: 'Airlocks, ports and pouches' } },
   delver: { code: 'DV', thing: 'wreck', things: 'Enemy wrecks, Delver', report: 'Enemy wreck report. Delver', opened: 'Wreck recovered and taken apart', cardFull: 'Wreck recovered and taken apart. Click to read.',
             await: 'AWAITING A RECOVERED WRECK', photo: 'The recovered wreck, photographed from the salvage tug at 400. Port side up, nose to the right.', far: 'Long-range photograph. The best we have until a wreck is recovered.',
@@ -112931,7 +113256,7 @@ function briefFacts(id) {
     f.press = one(S.swarmPressOdds); f.hungry = one(S.swarmPressOdds * fl); f.fall = one(S.swarmFallBackOdds);
   }
   if (g === 'nests') {
-    f.hotMul = briefTimes(S.swarmBurnHotMul || 2); f.sporeEvery = S.swarmSporeEvery; f.regrowMin = Math.round((S.swarmRegrowSeconds || 600) / 60);
+    f.hotMul = briefTimes(S.swarmBurnHotMul || 2); f.sporeEvery = S.swarmSporeEvery;
   }
   if (g === 'organs') {
     f.acidSeconds = S.bbAcidSeconds; f.acidMax = S.bbAcidMaxPatches; f.sporeGap = briefWord(S.sporeGapEvery || 10);
@@ -113418,9 +113743,9 @@ function brPlateNests() {
   b += brText(222, 18, 'spores fire back', { s: 10.5, c: BRC.theirs });
   // leave: grows back
   b += '<path d="M207 220v18H57v-12" stroke="' + BRC.dim + '" stroke-width="1.5" fill="none" stroke-dasharray="4 3"/>' + brArrow(57, 232, 57, 222, BRC.dim);
-  b += brText(30, 256, 'leave, and it soon grows back', { s: 10.5, c: BRC.dim });
+  b += brText(30, 256, 'leave, and it grows back only slowly', { s: 10.5, c: BRC.dim });
   b += brText(400, 60, 'Heat and blast', { s: 11, w: 700 }) + brText(400, 76, 'burn it much faster', { s: 11 });
-  return brSvg(560, 262, b, 'A nest burns down while our ships stay inside, and grows back if they leave');
+  return brSvg(560, 262, b, 'A nest burns down while our ships stay inside, and grows back only slowly if they leave');
 }
 // (v352.4) The seven sizes of nest (06q4 SWARM_TIER_NAMES): a mound each, bigger to the right, with the hull size it launches (06q swarmNestNeedWeeks).
 // The mounds' heights are a picture, not a scale (an enemy paper carries no numbers).
@@ -127751,7 +128076,7 @@ function b2Traits(m) {
     (byType[w.damageType] || []).forEach(function (t) { out.push(t); });
   }
   if (m.pd) out.push('Intercepting');
-  if (m.role === 'armour' && !m.blocksBlast) out.push('Deflecting');
+  if (partDeflects(m)) out.push('Deflecting');                      // (v368.0) the same rule as the parts table (02c-3 partDeflects)
   if (m.blocksBlast) out.push('Hardened');
   if (m.cooling > 0 || m.heatCap > 0) out.push('Cooling');
   if (m.shield > 0) out.push('Recharging');
@@ -130332,8 +130657,11 @@ function b2DrawPart(ctx, a, u, X, Y, w, h, z, o) {
   const cx = X + w / 2, cy = Y + h / 2, dir = u.dir;
   const ang = B2_DIR_ANGLE[dir] || 0;
   const s = u.s, turning = !!(m.build && s.ringSquares > 0 && s.dir === 'turret');   // (v30 A2) a gun or emitter on a turning mount (sponson, turret, barbette)
-  if (turning && z >= 5) {
-    // the mount ring, and the gun itself (its own squares) sitting on it with its barrel out the way it points
+  if (turning && art) {
+    // (v367.0) zoomed in, the blueprint drawing is the mount WITH its own gun on it, drawn by its family and role (closeBlueprintDraw): nothing more on top.
+    // Before, the plain box below was drawn over every turning gun, so a coilgun, railgun or plasma gun all looked like the same orange box.
+  } else if (turning && z >= 5) {
+    // the mount ring, and the gun itself (its own squares) sitting on it with its barrel out the way it points (the plain look, before the drawing is ready)
     const r = Math.min(w, h) / 2 - Math.max(2, z * .2);
     ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy, Math.max(2, r), 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
     const side = dir === 2 || dir === 3, gw = (side ? s.gunH : s.gunW) * z * .8, gh = (side ? s.gunW : s.gunH) * z * .8;
@@ -130950,10 +131278,18 @@ function b2OnMove(e) {
           if (res.ok) { dr.laid++; if (res.tracks) dr.tracks = true; any = true; b2Analyse(); }
           continue;
         }
-        any = (dr.kind === 'paint' ? b2PaintCell(dr.track, line[q], line[q + 1], dr.mode) : b2EraseCell(line[q], line[q + 1])) || any;
+        // (v370.0, Alex 1 Dec: "Cannot read properties of undefined (reading 'p')") an eraser drag that crosses several squares in one mouse move:
+        // which part sits on a square is read from the analysis (b2PartAt), so once a part is taken out the analysis is worked out again before
+        // the next square, as the 'lay' drag above does. Before, the next square was read from the old analysis: its part numbers had shifted down
+        // one, so the drag rubbed out the wrong part (the one after it in the list), or, past the end of the list, stopped with that error.
+        if (dr.kind === 'erase') {
+          if (b2EraseCell(line[q], line[q + 1])) { any = true; b2Analyse(); }
+          continue;
+        }
+        any = b2PaintCell(dr.track, line[q], line[q + 1], dr.mode) || any;
       }
       dr.last = [x, y];
-      if (any) b2Analyse();
+      if (any && dr.kind === 'paint') b2Analyse();   // (v370.0) the eraser and the 'lay' drag have already worked it out after each square
       b2Draw(); return;
     }
   }
@@ -134958,7 +135294,7 @@ BUREAU2_SCREEN_API.testRange = { run: testRangeRun, state: testRange, plan: func
 //   adopted habits come along in its copy code and into every new campaign. A doctrine changed in the Bureau after the save updates the plan's copy.
 //   DOCTRINE TEMPLATES (LIBRARY.templates: [{ name, doctrine, savedAt }]) live here too, so they carry over as well. A plan from before v37 has no doctrine: Auto.
 // =====================================================================
-const GAME_VERSION = 'v365.0';                    // the game version written on every saved plan ((v198.0) the build fills it in from the file name)
+const GAME_VERSION = 'v371.0';                    // the game version written on every saved plan ((v198.0) the build fills it in from the file name)
 const LIBRARY_KEY = 'engineersWar.library';
 const LIBRARY_FORMAT = 1;
 const LIBRARY_CODE_SHIP = 'EW-SHIP-1:', LIBRARY_CODE_LIB = 'EW-LIB-1:';
