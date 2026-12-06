@@ -1,0 +1,68 @@
+# "Build PC release": makes the Windows (PC) download of the game that is on the play site right now
+# (index.html) and puts it on this repo's Releases page.
+# Start it by hand: Actions tab > "Build PC release" > "Run workflow". It never runs by itself.
+name: Build PC release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pc-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Read the game's version from the play site file
+        id: ver
+        run: |
+          V=$(grep -o "GAME_VERSION = 'v[0-9.]*'" index.html | head -1 | grep -o "v[0-9.]*")
+          if [ -z "$V" ]; then echo "Could not find the game's version in index.html"; exit 1; fi
+          echo "Game version: $V"
+          echo "v=$V" >> "$GITHUB_OUTPUT"
+
+      - name: Install the desktop program's parts (Electron)
+        run: cd desktop && npm ci
+
+      - name: Build the Windows program
+        env:
+          V: ${{ steps.ver.outputs.v }}
+        run: |
+          cp index.html "$RUNNER_TEMP/index_$V.html"
+          node tools/build-desktop.js "$RUNNER_TEMP/index_$V.html" "$RUNNER_TEMP/out" win32
+          # The tester package: its own folder name, the READ ME, no Steam test (Steam is not part of a test build).
+          cd "$RUNNER_TEMP/out"
+          mv "Engineer's War-win32-x64" "Engineers War $V"
+          rm -f "Engineers War $V/Steam test.cmd"
+          sed "s/@VERSION@/$V/" "$GITHUB_WORKSPACE/pc/READ ME FIRST.txt" > "Engineers War $V/READ ME FIRST.txt"
+          zip -9 -qr -y "EngineersWar-$V-windows.zip" "Engineers War $V"
+          ls -la
+
+      - name: Put it on the Releases page
+        env:
+          V: ${{ steps.ver.outputs.v }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > "$RUNNER_TEMP/notes.md" <<EOF
+          Engineer's War **$V** for Windows PCs (64-bit). No browser needed.
+
+          1. Download **EngineersWar-$V-windows.zip** below.
+          2. Right-click it and pick **Extract All**, then double-click **EngineersWar.exe** in the new folder.
+          3. If Windows says "Windows protected your PC", click **More info**, then **Run anyway** (this test build is not signed).
+
+          A READ ME FIRST.txt inside has the rest (where saves are kept, the controls).
+          The browser version: https://nightstar227.github.io/EWGame-Play/
+          EOF
+          ZIP="$RUNNER_TEMP/out/EngineersWar-$V-windows.zip"
+          if gh release view "$V" >/dev/null 2>&1; then
+            echo "Release $V is already there: replacing its download."
+            gh release upload "$V" "$ZIP" --clobber
+          else
+            gh release create "$V" "$ZIP" --target "$GITHUB_SHA" --title "Engineer's War $V (Windows PC)" --notes-file "$RUNNER_TEMP/notes.md"
+          fi

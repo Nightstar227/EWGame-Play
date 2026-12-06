@@ -1,0 +1,17 @@
+{
+  "name": "engineers-war",
+  "productName": "Engineer's War",
+  "version": "0.363.0",
+  "description": "Engineer's War, the desktop program (the Steam version's shell)",
+  "main": "main.js",
+  "private": true,
+  "author": "Nightstar227",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.3.4"
+  },
+  "dependencies": {
+    "steamworks.js": "0.4.0"
+  }
+}

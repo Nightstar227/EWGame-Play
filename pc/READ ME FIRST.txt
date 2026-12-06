@@ -1,0 +1,27 @@
+ENGINEER'S WAR - test build @VERSION@ (Windows 64-bit)
+
+HOW TO PLAY
+1. Unzip this whole folder first (right-click the zip > Extract All...).
+   Do not run the game from inside the zip; it will not start.
+2. Open the unzipped folder and double-click EngineersWar.exe.
+
+WINDOWS WARNING
+This test build is not signed, so Windows may show a blue box saying
+"Windows protected your PC". Click "More info", then "Run anyway".
+Some antivirus programs may also ask; allow it.
+
+SAVES
+Your saves are kept in %APPDATA%\Engineer's War\saves
+(paste that into the File Explorer address bar to open it).
+Deleting the game folder does not delete your saves.
+
+CONTROLS
+Space = pause, 1-5 = game speed, Tab = switch battle / strategy view.
+
+OPTIONAL
+"Speed test.cmd" and "Speed test (big battles).cmd" run a short speed
+test of your computer. You do not need them to play.
+
+FEEDBACK
+Please note what you were doing, the game week, and a screenshot
+if something looks wrong. Thank you for testing!
