@@ -4618,7 +4618,7 @@ html.ew-phone-ui #stCard .st-card-k { font-size: 11px; }
     <section class="panel hidden" id="mmPanel" data-mat="screen small"><div class="panel-head" id="mmPanelHead"></div><div class="panel-body" id="mmPanelBody"></div></section>
     <input type="file" id="mmFile" accept=".json,application/json,text/plain" class="hidden">
   </div>
-  <div class="mm-version" title="The version of the game you are playing">Version v382.0</div>
+  <div class="mm-version" title="The version of the game you are playing">Version v386.0</div>
 </div>
 
 <!-- (v31 A2, section 7l) the end of the war: the game-over screen (Earth's people are gone) or the victory screen (the aliens' home secured). It lies over
@@ -20574,6 +20574,19 @@ const SETTINGS = {
   aoRefitShare: 0.5,         // (v210.0) ... a Defence Fleet under this share of its full strength, in a quiet AO with a standing station, is ordered to Refit
   aoFrontReserve: 1,         // (v286.0, 06c9) THE ASSAULT FLEET WAITS AT THE FRONT on the long map: while it has no target of its own it moves up to the AO of ours nearest the enemy, or to an AO of ours that is pressed and short of ships (home too), instead of waiting where it was built (0 = the game as v285.0)
   aoFrontHoldSeconds: 600,   // (v286.0) ... it keeps the AO it waits in at least this long (battle seconds), unless an AO that needs help turns up while that one does not
+  frontLine: 1,              // (v386.0, 06c9d, Alex) THE FLOATING FRONT LINE on the long map: a line across the lane from our front place to the next enemy place, kept between the two sides
+                             //   and moved by the fighting on it (winning: forward; losing: back; delayed), the waiting Assault Fleet standing on it at a standoff the old attack
+                             //   confidence sets, and an assault at frontLineAssaultFloor once the line has reached the place. 0 = v374.8 (the Fleet waits in reserve behind the Defence line)
+  frontLineLookSeconds: 60,  // (v386.0) ... the Admiral looks at the line this often (battle seconds)
+  frontLineHalfLife: 1200,   // (v386.0) ... the delay: each look closes 1 - 0.5^(dt / this) of the gap to where the tug says (half the gap in one war week; even: half that pace)
+  frontLineWindow: 1200,     // (v386.0) ... the fighting near the line it judges: ship value lost by each side in the last this many battle seconds (one war week)
+  frontLineNearShare: 0.35,  // (v386.0) ... 'near the line' = within this share of the lane's length of it (and within a region's width of the lane)
+  frontLineWinRatio: 1.5,    // (v386.0) ... winning when we destroyed this many times what we lost near the line; losing when they did that to us; even otherwise
+  frontLineBrake: 2,         // (v386.0) ... never 'winning' while the enemy near the line is more than this many times our strength there
+  frontLineStandoff: 27000,  // (v386.0) ... how far ahead of the line the Assault Fleet stands at a confidence of 1 + frontLineStandoffSpan (and behind it at 1 - that), in units (a third of a region's width)
+  frontLineStandoffSpan: 0.5, // (v386.0) ... the confidence (the Advance's odds over the odds it wants) that moves the Fleet the whole standoff: 1.5 = full ahead, 0.5 = full back
+  frontLineAssaultFloor: 0.5, // (v386.0) ... with the line at the place the Advance attacks at these odds (our strength over the enemy's there) instead of the old bar, and is called off only under half of them
+  frontLineAssaultReach: 20000, // (v386.0) ... the line has 'reached' the place within this many units of its circle
   aoRearNotFront: 1,         // (v382.0, 06c9) AN AO BEHIND HOME IS NEVER THE FRONT (Alex's week-148 save: the whole Assault Fleet flew to Venus): an AO of ours further from the enemy than home (Sol Inner, once Venus or Mercury is opened) is never where the waiting Assault Fleet stands, whatever marker is on it, and keeps no standing share of our ships as a garrison; it still gets help, and a garrison, if the enemy ever comes for it (0 = the game as v381)
   aoFightLearn: 1,           // (v286.1, 06c6b) THE FIGHT RECORD on the long map: our strength in every AO's odds and the Advance's is multiplied by what the fighting has shown (the square root of enemy strength destroyed over ours lost, recent fighting only). 0 = paper odds (v286.0)
   aoFightWindowSeconds: 2400,   // (v286.1) ... the fighting it looks back over (battle seconds: two war weeks)
@@ -22297,7 +22310,7 @@ const SETTING_MUST_BE_POSITIVE = ['squadBlockMinShips', 'squadBlockAcross', 'squ
   'serviceLastMax', 'serviceHistoryMax', 'serviceEventsMax', 'recentChangeSeconds', 'dossierLastActions', 'reportOfficerRows', 'dossierChartMinSpan',
   'orbitRateHeadroom', 'orbitMinRate', 'facingLeadFactor', 'interceptMaxLead', 'orbitRangeFraction', 'orbitTurnMargin', 'tightOrbitSizeRatio', 'tightOrbitHulls', 'tightOrbitStraySeconds', 'tightOrbitSpacings', 'tacticMinSeconds', 'chaseGiveUpSeconds', 'noChaseSeconds',
   'shapeEnterFactor', 'shapeExitFactor', 'axisTurnRate', 'smallCraftSpacing'];
-const SETTING_MUST_BE_NON_NEGATIVE = ['swarmAdvantage', 'swarmEdgeDepth', 'swarmPressureDepth', 'swarmEdgeRefill', 'swarmEdgeCut', 'swarmMassSwitch', 'carrierSwarmBattery', 'carrierStandBack', 'carrierKeepOut', 'carrierLookRadius', 'carrierLookSeconds', 'carrierFightSeconds', 'labelZoomSquadPx', 'startFormationApart', 'startFormationGapShips', 'squadBlockMaxShips', 'smoothMaxGap', 'smoothJumpSlack', 'smoothSettleSeconds', 'formTurnEaseSeconds', 'formTurnCatchUpSeconds', 'doctrineFindMoves', 'doctrineBriefBase', 'doctrineBriefPerShip', 'doctrineBriefPerDesign', 'delverAttackOdds', 'delverAbortOdds', 'delverStrikeOdds', 'delverStrikeWaitSeconds', 'delverStrikeMusterSeconds', 'delverStrikeMinOdds', 'delverStrikeWarnShare', 'delverStrikeAbortOdds', 'delverRecoverSeconds', 'longLocalAdvanceMax', 'longRallyMaxBack', 'longGuardRadius', 'longRetakeOdds', 'sporeGapEvery', 'longLocalAdvanceWeeks', 'dvWingMergeRange', 'dockRepairRefitShare', 'dvWingMergeSeconds', 'rankSwapSeconds', 'noseArcDeg', 'noseNearFactor', 'noseNearMin', 'noseBackSeconds', 'turnRampSeconds', 'quietStepMul', 'quietMinSpeed', 'chainLagSeconds', 'chainSpreadSeconds', 'slowRegrowSeconds', 'slowSporeSteps', 'slowFireMapSteps', 'slowGunRetrySeconds', 'lineRankMinWidth', 'lineRankDepth', 'lineRankRotateAt', 'batteryDepthFactor', 'swarmSpreadWidth', 'swarmSpreadDepth', 'swarmSpreadRejig', 'swarmPressOdds', 'swarmFallBackOdds', 'bombardShieldShare', 'bombardHoldSeconds', 'swarmDockStallCap', 'swarmDockStallQuietShare', 'stationHullMendQuiet', 'alloysNeverIdleNote', 'refitTrips', 'refitLookSeconds', 'refitFleetSeconds', 'refitPerLook', 'refitMaxShare', 'refitPressureRadius', 'refitPressureOdds', 'refitDangerRadius', 'refitDangerOdds', 'refitMaxTrip', 'refitBoldSwing', 'towJobs', 'towWaitSeconds', 'towFreshSeconds', 'towLookSeconds', 'towFleetSeconds', 'towBoldSwing', 'towDangerRadius', 'towDangerOdds', 'aoMobilizeOdds', 'aoMobilizeBoldSwing', 'aoMobilizeReinSwing', 'aoMobilizeSeconds', 'aoMobilizeLossShare', 'aoMobilizeBeatenShare', 'aoMobilizeOtherShips', 'aoMobilizeEnemySpeed', 'aoMobilizeWaitSeconds', 'aoCharLineSwing', 'aoCharCommandSwing', 'aoCharMovePull', 'aoCharDisciplineSwing', 'aoPostureSeconds', 'aoPostureMinSeconds', 'aoMeetOdds', 'aoOddsOutShare', 'aoFallBackOdds', 'aoBoldLean', 'aoMeetReachSlots', 'aoMeetStandoff', 'aoEngageDist', 'aoGroupDist', 'aoEdgeSlots', 'aoInboundSlots', 'aoRetakeLooseShare', 'aoDangerDist', 'aoRetakeStayShare', 'aoRetakeGatherSeconds', 'aoDefenceSplitShips', 'aoFleetMax', 'aoGarrisonShare', 'aoForwardStationSpeed', 'aoRefitShare', 'divisionOwnerSeconds', 'divisionOwnerFirstSeconds', 'divisionOwnerCountBand', 'divisionOwnerJoinSeconds', 'admiralNeedsLean', 'admiralNeedsReachRatio', 'admiralNeedsDefenceRatio', 'admiralNeedsWorksRatio', 'admiralNeedsPdShare', 'scuttleKillShare', 'scuttleXpCost', 'campaignTidySeconds', 'campaignTidyKeep', 'coreLoopDefenceFleets', 'coreLoopDefenceSplitShips', 'coreLoopShiftPressed', 'coreLoopShiftQuiet', 'coreLoopShiftMax', 'coreLoopHiveHoldShare', 'coreLoopAssessSeconds', 'coreLoopAssaultMixShare', 'coreLoopReinSwing', 'coreLoopReserveShare', 'coreLoopStrikeShare', 'coreLoopBoldAbove', 'coreLoopVaSeconds', 'coreLoopVaSlack', 'coreLoopVaWornShare', 'coreLoopDefenceRatio', 'coreLoopFleetHoldSeconds', 'coreLoopDivisionMinShips', 'coreLoopAssaultRatio', 'coreLoopAssaultFloor', 'coreLoopPlaceDefenceWorth', 'placesHomeEdgeBias', 'placesBrokenBonus', 'coreLoopStreamWeeks', 'coreLoopStreamMinShips', 'coreLoopLineKeep', 'coreLoopLineSeconds', 'coreLoopLineLooks', 'coreLoopLineDepth', 'coreLoopLineStep', 'coreLoopLineWindow', 'coreLoopTipRatio', 'coreLoopClearSeconds', 'coreLoopBackSeconds', 'coreLoopHoldSeconds', 'coreLoopBerths', 'divisionMergeSlack', 'swarmNestRetakeKeep', 'swarmGrowWindowWeeks', 'swarmGrowLowLoss', 'swarmGrowHighLoss', 'swarmGrowFromShare', 'swarmGrowStep', 'swarmGrowSmallCut', 'swarmGrowBigGain', 'swarmSpreadWeeks', 'hangarRefillWeeks', 'hangarRestockShare', 'wingMaxTiny', 'wingLaunchRange', 'wingScreenRadius', 'wingStrikeRange', 'wingMaxSmall', 'wingSpread', 'hangarBuildMul', 'swarmMiteRegrowSeconds', 'swarmCraftRegrowSeconds', 'fighterTurnaroundSeconds', 'fighterLaunchSeconds', 'fighterLaunchRange', 'fighterTickSeconds', 'stationFighterGuardRadius', 'droneJamReach', 'droneJamScatterMul', 'droneJamLoseChance', 'dcNoRoomSeconds', 'cmdPaceFormSeconds', 'cmdPaceMinShare', 'cmdPaceLeadSeconds', 'cmdPaceMinMarch', 'divisionSpeedSort', 'divisionSlowBelow', 'divisionFastAbove', 'swarmPaceFormSeconds', 'swarmDrift', 'swarmDivDrift', 'wreckHitShare', 'repairPartsWeeks', 'repairAutoBelow', 'dockQueueWarnSeconds', 'crippledCheckSeconds', 'towSpeedShare', 'towMaxShare', 'towHealthyHull', 'feedHullBelow', 'feedSeconds', 'feedSquadSeconds', 'feedHullShare', 'feedAmmoShare', 'feedGrabRange', 'feedHungryHull', 'feedHungryAmmo', 'feedHatchlingRange', 'swarmInfestTierGain', 'swarmInfestGrowShare', 'swarmInfestStartShare', 'swarmSurfaceInfest', 'swarmBurnPerDps', 'swarmBurnHotMul', 'swarmBurnPerKill', 'swarmSporeEvery', 'swarmSporeShotsPer', 'swarmSporeDpsPerInf', 'swarmBileEvery', 'swarmBileFrom', 'swarmBileDpsPerInf', 'swarmConvertCap', 'swarmConvertAimShare', 'swarmConvertFromWeek', 'swarmConvertFullWeek', 'swarmConvertDepthShare', 'swarmConvertWaste', 'facingTwoSidedAngle', 'freshSideHoldSeconds', 'crossTEdge', 'crossTCreepFraction', 'crossTWidth', 'crossTTurnEdge', 'placesPicketSpread', 'placesPicketMove', 'placesPicketMax', 'placesWithdrawGatherSeconds', 'ledgerKeepWeeks', 'ledgerWindowWeeks', 'ledgerTargetShare', 'ledgerLineMin', 'ledgerLossMargin', 'ledgerSaveFloor', 'ledgerMinLoss', 'ledgerSurplusShare', 'withdrawRatio', 'withdrawHoldWeeks', 'ledgerAssaultWeeks', 'indDevShareSave', 'indDevShareIdle', 'dirPriorityMul', 'resourceHeldShare', 'devGraceWeeks', 'devCapStart', 'devCapAlien', 'devPotShare', 'devIdleWeeks', 'devMaxBuilds', 'bbAcidSeconds', 'bbAcidMaxPatches', 'bbRegrowQuiet', 'bbRegrowHull', 'bbRegrowPlate', 'bbRegrowHeatStop', 'bbBurstTouch', 'bbBurstDeathReach', 'bbBurstSeek', 'bbVolleySpread', 'bbMissileRetries', 'bbPdRoundsPerShot', 'bbPdFlakRounds', 'bbPdReadyRounds', 'bbPdLaserHeat', 'bbRadiatorFoldSeconds', 'bbSideWeight', 'deflectRatio', 'deflectCallSeconds', 'readyRoundsPerGun', 'boostFuEarth', 'boostFuOther', 'boostGrowth', 'alloysEarthStart', 'alloysEarthRampTo', 'alloysEarthRampWeeks', 'alloysGrowth', 'fissilesGrowth', 'alienAlloysStart', 'alienAlloysGrowth', 'alienAlloysPerStep', 'alienBoostPerStep', 'alienNodeLossShare', 'shipUpkeepMaxShare', 'berthIdleWeeks', 'berthBoostWeeks', 'berthMaxGrowth', 'campaignBuildDays', 'campaignLiveEnterShips', 'civilianNoteWeeks', 'leaderNewsCooldown', 'leaderNewsCombatGap', 'stationRebuildYardBonus', 'stationRebuildSecuredBonus', 'stationRebuildNearShare', 'stationRebuildAlloys', 'cmdAttackMaxSeconds', 'cmdPaceGap', 'radioQuietSeconds', 'cmdSummaryMinutes', 'designRemarkSeconds', 'cmdReviewBattles', 'huntMaxShips', 'huntGraceSeconds', 'pursuitFleeingBonus', 'kiteDiscount', 'dangerBoldSwing', 'dangerNoiseMax', 'dangerConeSeconds', 'placesAttackStallSeconds', 'campaignAttackStallSeconds', 'campaignStragglerShips', 'campaignStragglerShare', 'campaignStragglerSeconds', 'campaignStandoffSeconds', 'campaignStandoffWeeks', 'campaignRetakeWeeks', 'comebackMassWeeks', 'alienGarrisonCap', 'campaignFallenMax', 'campaignPoolCap', 'campaignGarrisonCap', 'campaignStartOwnShips', 'campaignAlienGarrison', 'campaignAdvanceKeep', 'campaignAdvanceRatio', 'campaignAdvanceTake', 'campaignAdvanceAfterWaves', 'campaignAdvanceHoldWeeks', 'campaignRearKeep', 'campaignFrontMoveMinShips', 'campaignFrontMoveShare', 'executiveMassRatio', 'executiveAssaultRatio', 'executiveAssaultMin', 'campaignPriorityWeight', 'alienShoveWeeks', 'alienGatherRatio', 'alienGatherTarget', 'alienGatherMinShips', 'alienGatherMaxWeeks', 'alienPullBackRatio', 'alienStateHoldWeeks', 'alienFirstPool', 'alienWaveJitter', 'alienWarnWeeks', 'alienWaveBoostWeeks', 'alienTargetWeakest', 'alienTargetMain', 'alienFirstWaveWeek', 'minLaunchShips', 'placesHoldClearOdds', 'campaignYardEvery', 'boostPerMarker', 'campaignRefuelShare', 'capitalBuildShare', 'assaultMaxWaitWeeks', 'repairPerWeek', 'campaignDesignBoostPerMass', 'campaignDesignBuildPerCost', 'campaignDesignAlloysShare', 'campaignDesignWeight', 'placesReachShare', 'placesFailRaise', 'placesContestShare', 'aoSecureShare', 'aoLoseShare', 'siegeBoostTrickle', 'boostFootholdShare', 'siegeGrowthFactor', 'siegeResourceFactor', 'placesReportMinutes', 'placesHysteresis', 'placesMaxOpposite', 'internalChance', 'internalFresh', 'externalCover', 'deepBelowHull', 'dcSeconds', 'blastToHull', 'blastToParts', 'profileNudgeMax', 'profileNudgeTurn', 'profileNudgeFiring', 'reactorWallShare', 'trackSquareCut', 'pressDryValue', 'pressFleetRatio', 'pressOdds', 'pressHealthEdge', 'pressOddsHealthy', 'pressDangerShare', 'pressHitChance', 'pressAfter', 'pressProgress', 'pressHold', 'pressStep', 'pressRingMin', 'lockFormShare', 'looseJitter', 'looseRein', 'lockSettleSeconds', 'lockRein', 'lockBreakHull', 'lockMinShare', 'closeRanksDelay', 'mergeBelow', 'mergeMaxOdds', 'disbandAt', 'stragglerSeconds', 'divisionLeash', 'pursuitBase', 'formBeforeAttack', 'gatherSeconds', 'fallenKeep', 'topUpBelow', 'stagingContactSeconds', 'stagingMaxWait', 'minNewSquadron', 'entryDangerRatio', 'entryCheckFactor', 'entryRetrySeconds', 'rallyInset', 'joinWornBelow', 'survivorEdgeMargin', 'flagKilled', 'flagWounded', 'flagSurviveSwing', 'woundedSkillPenalty', 'woundedBattles', 'woundedWeeks', 'scarShakenCombatMinutes', 'replacementDelay', 'handoverSeconds', 'standInSkill', 'pinRenewSeconds', 'divisionTaskMinSeconds', 'rotateWornShare', 'divisionRefuseOdds', 'divisionRallyOdds', 'divisionCounterPressure', 'mainEffortMinOdds', 'mainEffortFreeRein', 'pinRenewFactor', 'supportSeconds', 'supportMaxTravelSeconds', 'divisionTargetBonus', 'localAttackOdds', 'memberCompactShare', 'recruitAxisSpread', 'recruitSkillLow', 'recruitSkillHigh', 'rosterAxisLow', 'rosterAxisHigh', 'skillPerLevel', 'readinessXpPerRepair', 'medalSkillAdd', 'scarShakenBoldness', 'repertoirePull', 'spawnEdgeMargin', 'doctrinePull', 'matchupPull', 'experimentMinSeconds', 'experimentCooldown', 'tacticLearnStep', 'tacticWeightMax', 'exploreLearnBoost', 'spawnBandWidth', 'spawnVerticalMargin', 'shieldRechargeDelay', 'minArmorPassFraction', 'separationStrength',
+const SETTING_MUST_BE_NON_NEGATIVE = ['frontLineLookSeconds', 'frontLineHalfLife', 'frontLineWindow', 'frontLineNearShare', 'frontLineWinRatio', 'frontLineBrake', 'frontLineStandoff', 'frontLineStandoffSpan', 'frontLineAssaultFloor', 'frontLineAssaultReach', 'swarmAdvantage', 'swarmEdgeDepth', 'swarmPressureDepth', 'swarmEdgeRefill', 'swarmEdgeCut', 'swarmMassSwitch', 'carrierSwarmBattery', 'carrierStandBack', 'carrierKeepOut', 'carrierLookRadius', 'carrierLookSeconds', 'carrierFightSeconds', 'labelZoomSquadPx', 'startFormationApart', 'startFormationGapShips', 'squadBlockMaxShips', 'smoothMaxGap', 'smoothJumpSlack', 'smoothSettleSeconds', 'formTurnEaseSeconds', 'formTurnCatchUpSeconds', 'doctrineFindMoves', 'doctrineBriefBase', 'doctrineBriefPerShip', 'doctrineBriefPerDesign', 'delverAttackOdds', 'delverAbortOdds', 'delverStrikeOdds', 'delverStrikeWaitSeconds', 'delverStrikeMusterSeconds', 'delverStrikeMinOdds', 'delverStrikeWarnShare', 'delverStrikeAbortOdds', 'delverRecoverSeconds', 'longLocalAdvanceMax', 'longRallyMaxBack', 'longGuardRadius', 'longRetakeOdds', 'sporeGapEvery', 'longLocalAdvanceWeeks', 'dvWingMergeRange', 'dockRepairRefitShare', 'dvWingMergeSeconds', 'rankSwapSeconds', 'noseArcDeg', 'noseNearFactor', 'noseNearMin', 'noseBackSeconds', 'turnRampSeconds', 'quietStepMul', 'quietMinSpeed', 'chainLagSeconds', 'chainSpreadSeconds', 'slowRegrowSeconds', 'slowSporeSteps', 'slowFireMapSteps', 'slowGunRetrySeconds', 'lineRankMinWidth', 'lineRankDepth', 'lineRankRotateAt', 'batteryDepthFactor', 'swarmSpreadWidth', 'swarmSpreadDepth', 'swarmSpreadRejig', 'swarmPressOdds', 'swarmFallBackOdds', 'bombardShieldShare', 'bombardHoldSeconds', 'swarmDockStallCap', 'swarmDockStallQuietShare', 'stationHullMendQuiet', 'alloysNeverIdleNote', 'refitTrips', 'refitLookSeconds', 'refitFleetSeconds', 'refitPerLook', 'refitMaxShare', 'refitPressureRadius', 'refitPressureOdds', 'refitDangerRadius', 'refitDangerOdds', 'refitMaxTrip', 'refitBoldSwing', 'towJobs', 'towWaitSeconds', 'towFreshSeconds', 'towLookSeconds', 'towFleetSeconds', 'towBoldSwing', 'towDangerRadius', 'towDangerOdds', 'aoMobilizeOdds', 'aoMobilizeBoldSwing', 'aoMobilizeReinSwing', 'aoMobilizeSeconds', 'aoMobilizeLossShare', 'aoMobilizeBeatenShare', 'aoMobilizeOtherShips', 'aoMobilizeEnemySpeed', 'aoMobilizeWaitSeconds', 'aoCharLineSwing', 'aoCharCommandSwing', 'aoCharMovePull', 'aoCharDisciplineSwing', 'aoPostureSeconds', 'aoPostureMinSeconds', 'aoMeetOdds', 'aoOddsOutShare', 'aoFallBackOdds', 'aoBoldLean', 'aoMeetReachSlots', 'aoMeetStandoff', 'aoEngageDist', 'aoGroupDist', 'aoEdgeSlots', 'aoInboundSlots', 'aoRetakeLooseShare', 'aoDangerDist', 'aoRetakeStayShare', 'aoRetakeGatherSeconds', 'aoDefenceSplitShips', 'aoFleetMax', 'aoGarrisonShare', 'aoForwardStationSpeed', 'aoRefitShare', 'divisionOwnerSeconds', 'divisionOwnerFirstSeconds', 'divisionOwnerCountBand', 'divisionOwnerJoinSeconds', 'admiralNeedsLean', 'admiralNeedsReachRatio', 'admiralNeedsDefenceRatio', 'admiralNeedsWorksRatio', 'admiralNeedsPdShare', 'scuttleKillShare', 'scuttleXpCost', 'campaignTidySeconds', 'campaignTidyKeep', 'coreLoopDefenceFleets', 'coreLoopDefenceSplitShips', 'coreLoopShiftPressed', 'coreLoopShiftQuiet', 'coreLoopShiftMax', 'coreLoopHiveHoldShare', 'coreLoopAssessSeconds', 'coreLoopAssaultMixShare', 'coreLoopReinSwing', 'coreLoopReserveShare', 'coreLoopStrikeShare', 'coreLoopBoldAbove', 'coreLoopVaSeconds', 'coreLoopVaSlack', 'coreLoopVaWornShare', 'coreLoopDefenceRatio', 'coreLoopFleetHoldSeconds', 'coreLoopDivisionMinShips', 'coreLoopAssaultRatio', 'coreLoopAssaultFloor', 'coreLoopPlaceDefenceWorth', 'placesHomeEdgeBias', 'placesBrokenBonus', 'coreLoopStreamWeeks', 'coreLoopStreamMinShips', 'coreLoopLineKeep', 'coreLoopLineSeconds', 'coreLoopLineLooks', 'coreLoopLineDepth', 'coreLoopLineStep', 'coreLoopLineWindow', 'coreLoopTipRatio', 'coreLoopClearSeconds', 'coreLoopBackSeconds', 'coreLoopHoldSeconds', 'coreLoopBerths', 'divisionMergeSlack', 'swarmNestRetakeKeep', 'swarmGrowWindowWeeks', 'swarmGrowLowLoss', 'swarmGrowHighLoss', 'swarmGrowFromShare', 'swarmGrowStep', 'swarmGrowSmallCut', 'swarmGrowBigGain', 'swarmSpreadWeeks', 'hangarRefillWeeks', 'hangarRestockShare', 'wingMaxTiny', 'wingLaunchRange', 'wingScreenRadius', 'wingStrikeRange', 'wingMaxSmall', 'wingSpread', 'hangarBuildMul', 'swarmMiteRegrowSeconds', 'swarmCraftRegrowSeconds', 'fighterTurnaroundSeconds', 'fighterLaunchSeconds', 'fighterLaunchRange', 'fighterTickSeconds', 'stationFighterGuardRadius', 'droneJamReach', 'droneJamScatterMul', 'droneJamLoseChance', 'dcNoRoomSeconds', 'cmdPaceFormSeconds', 'cmdPaceMinShare', 'cmdPaceLeadSeconds', 'cmdPaceMinMarch', 'divisionSpeedSort', 'divisionSlowBelow', 'divisionFastAbove', 'swarmPaceFormSeconds', 'swarmDrift', 'swarmDivDrift', 'wreckHitShare', 'repairPartsWeeks', 'repairAutoBelow', 'dockQueueWarnSeconds', 'crippledCheckSeconds', 'towSpeedShare', 'towMaxShare', 'towHealthyHull', 'feedHullBelow', 'feedSeconds', 'feedSquadSeconds', 'feedHullShare', 'feedAmmoShare', 'feedGrabRange', 'feedHungryHull', 'feedHungryAmmo', 'feedHatchlingRange', 'swarmInfestTierGain', 'swarmInfestGrowShare', 'swarmInfestStartShare', 'swarmSurfaceInfest', 'swarmBurnPerDps', 'swarmBurnHotMul', 'swarmBurnPerKill', 'swarmSporeEvery', 'swarmSporeShotsPer', 'swarmSporeDpsPerInf', 'swarmBileEvery', 'swarmBileFrom', 'swarmBileDpsPerInf', 'swarmConvertCap', 'swarmConvertAimShare', 'swarmConvertFromWeek', 'swarmConvertFullWeek', 'swarmConvertDepthShare', 'swarmConvertWaste', 'facingTwoSidedAngle', 'freshSideHoldSeconds', 'crossTEdge', 'crossTCreepFraction', 'crossTWidth', 'crossTTurnEdge', 'placesPicketSpread', 'placesPicketMove', 'placesPicketMax', 'placesWithdrawGatherSeconds', 'ledgerKeepWeeks', 'ledgerWindowWeeks', 'ledgerTargetShare', 'ledgerLineMin', 'ledgerLossMargin', 'ledgerSaveFloor', 'ledgerMinLoss', 'ledgerSurplusShare', 'withdrawRatio', 'withdrawHoldWeeks', 'ledgerAssaultWeeks', 'indDevShareSave', 'indDevShareIdle', 'dirPriorityMul', 'resourceHeldShare', 'devGraceWeeks', 'devCapStart', 'devCapAlien', 'devPotShare', 'devIdleWeeks', 'devMaxBuilds', 'bbAcidSeconds', 'bbAcidMaxPatches', 'bbRegrowQuiet', 'bbRegrowHull', 'bbRegrowPlate', 'bbRegrowHeatStop', 'bbBurstTouch', 'bbBurstDeathReach', 'bbBurstSeek', 'bbVolleySpread', 'bbMissileRetries', 'bbPdRoundsPerShot', 'bbPdFlakRounds', 'bbPdReadyRounds', 'bbPdLaserHeat', 'bbRadiatorFoldSeconds', 'bbSideWeight', 'deflectRatio', 'deflectCallSeconds', 'readyRoundsPerGun', 'boostFuEarth', 'boostFuOther', 'boostGrowth', 'alloysEarthStart', 'alloysEarthRampTo', 'alloysEarthRampWeeks', 'alloysGrowth', 'fissilesGrowth', 'alienAlloysStart', 'alienAlloysGrowth', 'alienAlloysPerStep', 'alienBoostPerStep', 'alienNodeLossShare', 'shipUpkeepMaxShare', 'berthIdleWeeks', 'berthBoostWeeks', 'berthMaxGrowth', 'campaignBuildDays', 'campaignLiveEnterShips', 'civilianNoteWeeks', 'leaderNewsCooldown', 'leaderNewsCombatGap', 'stationRebuildYardBonus', 'stationRebuildSecuredBonus', 'stationRebuildNearShare', 'stationRebuildAlloys', 'cmdAttackMaxSeconds', 'cmdPaceGap', 'radioQuietSeconds', 'cmdSummaryMinutes', 'designRemarkSeconds', 'cmdReviewBattles', 'huntMaxShips', 'huntGraceSeconds', 'pursuitFleeingBonus', 'kiteDiscount', 'dangerBoldSwing', 'dangerNoiseMax', 'dangerConeSeconds', 'placesAttackStallSeconds', 'campaignAttackStallSeconds', 'campaignStragglerShips', 'campaignStragglerShare', 'campaignStragglerSeconds', 'campaignStandoffSeconds', 'campaignStandoffWeeks', 'campaignRetakeWeeks', 'comebackMassWeeks', 'alienGarrisonCap', 'campaignFallenMax', 'campaignPoolCap', 'campaignGarrisonCap', 'campaignStartOwnShips', 'campaignAlienGarrison', 'campaignAdvanceKeep', 'campaignAdvanceRatio', 'campaignAdvanceTake', 'campaignAdvanceAfterWaves', 'campaignAdvanceHoldWeeks', 'campaignRearKeep', 'campaignFrontMoveMinShips', 'campaignFrontMoveShare', 'executiveMassRatio', 'executiveAssaultRatio', 'executiveAssaultMin', 'campaignPriorityWeight', 'alienShoveWeeks', 'alienGatherRatio', 'alienGatherTarget', 'alienGatherMinShips', 'alienGatherMaxWeeks', 'alienPullBackRatio', 'alienStateHoldWeeks', 'alienFirstPool', 'alienWaveJitter', 'alienWarnWeeks', 'alienWaveBoostWeeks', 'alienTargetWeakest', 'alienTargetMain', 'alienFirstWaveWeek', 'minLaunchShips', 'placesHoldClearOdds', 'campaignYardEvery', 'boostPerMarker', 'campaignRefuelShare', 'capitalBuildShare', 'assaultMaxWaitWeeks', 'repairPerWeek', 'campaignDesignBoostPerMass', 'campaignDesignBuildPerCost', 'campaignDesignAlloysShare', 'campaignDesignWeight', 'placesReachShare', 'placesFailRaise', 'placesContestShare', 'aoSecureShare', 'aoLoseShare', 'siegeBoostTrickle', 'boostFootholdShare', 'siegeGrowthFactor', 'siegeResourceFactor', 'placesReportMinutes', 'placesHysteresis', 'placesMaxOpposite', 'internalChance', 'internalFresh', 'externalCover', 'deepBelowHull', 'dcSeconds', 'blastToHull', 'blastToParts', 'profileNudgeMax', 'profileNudgeTurn', 'profileNudgeFiring', 'reactorWallShare', 'trackSquareCut', 'pressDryValue', 'pressFleetRatio', 'pressOdds', 'pressHealthEdge', 'pressOddsHealthy', 'pressDangerShare', 'pressHitChance', 'pressAfter', 'pressProgress', 'pressHold', 'pressStep', 'pressRingMin', 'lockFormShare', 'looseJitter', 'looseRein', 'lockSettleSeconds', 'lockRein', 'lockBreakHull', 'lockMinShare', 'closeRanksDelay', 'mergeBelow', 'mergeMaxOdds', 'disbandAt', 'stragglerSeconds', 'divisionLeash', 'pursuitBase', 'formBeforeAttack', 'gatherSeconds', 'fallenKeep', 'topUpBelow', 'stagingContactSeconds', 'stagingMaxWait', 'minNewSquadron', 'entryDangerRatio', 'entryCheckFactor', 'entryRetrySeconds', 'rallyInset', 'joinWornBelow', 'survivorEdgeMargin', 'flagKilled', 'flagWounded', 'flagSurviveSwing', 'woundedSkillPenalty', 'woundedBattles', 'woundedWeeks', 'scarShakenCombatMinutes', 'replacementDelay', 'handoverSeconds', 'standInSkill', 'pinRenewSeconds', 'divisionTaskMinSeconds', 'rotateWornShare', 'divisionRefuseOdds', 'divisionRallyOdds', 'divisionCounterPressure', 'mainEffortMinOdds', 'mainEffortFreeRein', 'pinRenewFactor', 'supportSeconds', 'supportMaxTravelSeconds', 'divisionTargetBonus', 'localAttackOdds', 'memberCompactShare', 'recruitAxisSpread', 'recruitSkillLow', 'recruitSkillHigh', 'rosterAxisLow', 'rosterAxisHigh', 'skillPerLevel', 'readinessXpPerRepair', 'medalSkillAdd', 'scarShakenBoldness', 'repertoirePull', 'spawnEdgeMargin', 'doctrinePull', 'matchupPull', 'experimentMinSeconds', 'experimentCooldown', 'tacticLearnStep', 'tacticWeightMax', 'exploreLearnBoost', 'spawnBandWidth', 'spawnVerticalMargin', 'shieldRechargeDelay', 'minArmorPassFraction', 'separationStrength',
   'separationMaxStepFraction', 'reengageMinGap', 'kiteEnterFactor', 'kiteExitFactor', 'kiteBackSpeed', 'debugMaxLines', 'formationHoldFraction', 'formationPaceMin',
   'formationBreakAngle', 'formationBreakSeconds', 'formationPassBend', 'leaderCloserMin', 'escortHoldFraction', 'escortStandOff', 'flankMarginFactor', 'flankAlong', 'flankContactFactor', 'flankArriveFactor', 'flankMapMarginFactor',
   'shotLengthSizes', 'minShipScreenPixels', 'maxTriangleShips', 'defaultReengage', 'defaultSeed',
@@ -22319,7 +22332,7 @@ const SETTING_WHOLE_NUMBERS = ['parallelRulesAuto', 'parallelRulesAutoOn', 'para
   'reportSquadronRows', 'reportPacketRows', 'reinforceMaxSquadrons', 'flankMaxSquadrons', 'counterMaxSquadrons', 'withdrawSamples', 'versionLogMax', 'serviceLastMax', 'serviceHistoryMax', 'serviceEventsMax', 'dossierLastActions', 'reportOfficerRows',
   'movementModel', 'hitModel', 'tacticsModel', 'flightAssist', 'retreatFiring', 'simultaneousFire', 'officerModel', 'strengthMapSteps', 'oddsCellsPerRadius', 'oddsMaxCells', 'maxRouts', 'maxBreakOffs', 'overheatFallback', 'smartTargetCandidates'];
 // The switches (section 1b, "The rules in force"): the values each may have, and the names the code uses for them.
-const SETTING_CHOICES = { swarmHoldingSwarm: [0, 1], swarmFlowRear: [0, 1], swarmEdge: [0, 1], swarmRanksByGun: [0, 1], swarmStream: [0, 1], carrierRules: [0, 1], carrierSwarmBattery: [0, 1], parallelRules: [0, 1], parallelRulesOrder: [0, 1], battleCopies: [0, 1], helperJobs: [0, 1], helperJobsVerify: [0, 1], labelsByZoom: [0, 1], craftSquads: [0, 1], startFormation: [0, 1], squadBlocks: [0, 1], smoothMotion: [0, 1], officerChair: [0, 1], woundHandOver: [0, 1], delverCommand: [0, 1], delverJumpDelivery: [0, 1], radioVoices: [0, 1], squadTagRoles: [0, 1], orderAmend: [0, 1], sectionT: [0, 1], briefings: [0, 1], longLocalRear: [0, 1], dvWingModel: [0, 1], noseModel: [0, 1], rankSwap: [0, 1], devourerGrab: [0, 1], killRecordModel: [0, 1], priorityTargetModel: [0, 1], badMatchModel: [0, 1], acidMortar: [0, 1], frenzyGland: [0, 1], lsBayRule: [0, 1], lsFrenzy: [0, 1], biteModel: [0, 1], lsMixModel: [0, 1], sizeHitModel: [0, 1], calmLookSkipAsleep: [0, 1], gunPace: [0, 1], alienLoopsByArrival: [0, 1], quietSteps: [0, 1], sleepLockedSquads: [0, 1], commandPace: [0, 1], placesByX: [0, 1], slowClock: [0, 1], lineRanks: [0, 1], swarmSpread: [0, 1], longSolarReach: [0, 1], longDockModel: [0, 1], swarmLine: [0, 1], warValves: [0, 1], bombardShield: [0, 1, 2], stationCrewWithStation: [0, 1], placeHoldFollow: [0, 1], aoMobilize: [0, 1], aoCharacter: [0, 1], aoAdmiral: [0, 1], cmdFormMoves: [0, 1], orderMovesObeyed: [0, 1], huntDetach: [0, 1], cmdStatLeans: [0, 1], huntDetachWhole: [0, 1], aoPostures: [0, 1], divisionOwner: [0, 1], admiralNeedsModel: [0, 1], longMapLine: [0, 1], cmdFormRealSize: [0, 1], cmdCapShare: [0, 1], cmdCapLongGuns: [0, 1], moonOrbits: [0, 1], dockHoldModel: [0, 1], dockRepairRefit: [0, 1], refitTrips: [0, 1], dockSpareModel: [0, 1], dockSpareSwarm: [0, 1], scuttleOnLedger: [0, 1], dockEvoModel: [0, 1], dockEvoSwarmSplit: [0, 1], matchupsInPlay: [0, 1], calmShips: [0, 1], cmRenderParts: [0, 1], simBudgetModel: [0, 1], simKeepPace: [0, 1], closeWarmAll: [0, 1], closeKeepPictures: [0, 1], allyShoveOff: [0, 1], allyNudge: [0, 1], divisionSpots: [0, 1], divisionSpotsInFight: [0, 1], campaignSensors: [0, 1], showBoost: [0, 1], coreLoop: [0, 1], coreLoopLine: [0, 1], coreLoopFleetCommand: [0, 1], coreLoopFleetDivisions: [0, 1], coreLoopRecompose: [0, 1], coreLoopAlienCommand: [0, 1], divisionMergeSmall: [0, 1], mergeFarOutOfContact: [0, 1], berthPairingModel: [0, 1], swarmNestModel: [0, 1], swarmGrowUpModel: [0, 1], swarmOpeningSpread: [0, 1], swarmLifeModel: [0, 1], swarmSurfaceModel: [0, 1], swarmEatsEnemies: [0, 1], swarmEatsHatchlings: [0, 1], fighterHangarModel: [0, 1], fighterLaunchModel: [0, 1], hangarRefillFromFleet: [0, 1], hangarRestock: [0, 1], wingModel: [0, 1], wingAirGroups: [0, 1], hangarRefillFree: [0, 1], swarmCarrierRegrow: [0, 1], hangarOrphansStay: [0, 1], tenderDocking: [0, 1], supplyRuns: [0, 1], cargoKept: [0, 1], ferryRuns: [0, 1], stationFighterGuard: [0, 1], stationNoSquadron: [0, 1], stationCrewSquad: [0, 1], stationPass: [0, 1], droneJamModel: [0, 1], divisionPaceModel: [0, 1], swarmFormations: [0, 1], facingVsTarget: [0, 1], facingTwoSided: [0, 1], freshSide: [0, 1], crossT: [0, 1], facingDodge: [0, 1], placesPicket: [0, 1], placesPicketSwarm: [0, 1], campaignStandoffPark: [0, 1], placesWithdrawOrder: [0, 1], placesWithdrawGuardDry: [0, 1], campaignLiveYardDawn: [0, 1], longMapReach: [0, 1], longMapLeash: [0, 1], longMapFog: [0, 1], sleepShips: [0, 1, 2], campaignResourceGate: [0, 1], bbAcid: [0, 1], bbRegrow: [0, 1], bbBurst: [0, 1], bbMissileStoreBySize: [0, 1], bbBeams: [0, 1], bbHeatModel: [0, 1], bbMissiles: [0, 1], bbPointDefence: [0, 1], bbLineOfFire: [0, 1], tightOrbit: [0, 1], placesCrush: [0, 1], placesMassAttack: [0, 1], assaultSendAll: [0, 1], assaultReachOnly: [0, 1], placesNoLeapfrog: [0, 1], placesClaimKeeps: [0, 1], placesClaimFirm: [0, 1], placesSwarmPress: [0, 1], commandModel: [0, 1], stationRebuild: [0, 1], stationHullMend: [0, 1], cmdHelpMarches: [0, 1], cmdOpCommit: [0, 1, 2], cmdPassThrough: [0, 1, 2], orgScale: [0, 1], campaignLateAdmiral: [0, 1], campaignStartKit: [0, 1], placesFacilityApart: [0, 1], campaignFacilityApart: [0, 1], placesHoldClear: [0, 1], campaignHoldClear: [0, 1], campaignModel: [0, 1], officerCarryOver: [0, 1], campaignAutosave: [0, 1], placesRetry: [0, 1], placesSweep: [0, 1], placesDecisive: [0, 1], siegeYardSlowdown: [0, 1], placesModel: [0, 1], placesAllowAbandon: [0, 1], placesTheatre: [0, 1], designModel: [0, 1, 2], bureauBattle: [0, 1], moduleDamage: [0, 1], pressModel: [0, 1], partLossCall: [0, 1], survivalModel: [0, 1], allowAbandon: [0, 1], weaponModel: [0, 1], formationModel: [0, 1], lockStep: [0, 1], reorgModel: [0, 1], movementModel: [0, 1], hitModel: [0, 1, 2], tacticsModel: [0, 1], flightAssist: [0, 1], retreatFiring: [0, 1], overheatFallback: [0, 1], newSetupDefaults: [0, 1], unmannedRearGuard: [0, 1], simultaneousFire: [0, 1], officerModel: [0, 1], promoteNeedsVacancy: [0, 1], divisionTier: [0, 1], successionMode: [0, 1, 2], stagingModel: [0, 1] };
+const SETTING_CHOICES = { frontLine: [0, 1], swarmHoldingSwarm: [0, 1], swarmFlowRear: [0, 1], swarmEdge: [0, 1], swarmRanksByGun: [0, 1], swarmStream: [0, 1], carrierRules: [0, 1], carrierSwarmBattery: [0, 1], parallelRules: [0, 1], parallelRulesOrder: [0, 1], battleCopies: [0, 1], helperJobs: [0, 1], helperJobsVerify: [0, 1], labelsByZoom: [0, 1], craftSquads: [0, 1], startFormation: [0, 1], squadBlocks: [0, 1], smoothMotion: [0, 1], officerChair: [0, 1], woundHandOver: [0, 1], delverCommand: [0, 1], delverJumpDelivery: [0, 1], radioVoices: [0, 1], squadTagRoles: [0, 1], orderAmend: [0, 1], sectionT: [0, 1], briefings: [0, 1], longLocalRear: [0, 1], dvWingModel: [0, 1], noseModel: [0, 1], rankSwap: [0, 1], devourerGrab: [0, 1], killRecordModel: [0, 1], priorityTargetModel: [0, 1], badMatchModel: [0, 1], acidMortar: [0, 1], frenzyGland: [0, 1], lsBayRule: [0, 1], lsFrenzy: [0, 1], biteModel: [0, 1], lsMixModel: [0, 1], sizeHitModel: [0, 1], calmLookSkipAsleep: [0, 1], gunPace: [0, 1], alienLoopsByArrival: [0, 1], quietSteps: [0, 1], sleepLockedSquads: [0, 1], commandPace: [0, 1], placesByX: [0, 1], slowClock: [0, 1], lineRanks: [0, 1], swarmSpread: [0, 1], longSolarReach: [0, 1], longDockModel: [0, 1], swarmLine: [0, 1], warValves: [0, 1], bombardShield: [0, 1, 2], stationCrewWithStation: [0, 1], placeHoldFollow: [0, 1], aoMobilize: [0, 1], aoCharacter: [0, 1], aoAdmiral: [0, 1], cmdFormMoves: [0, 1], orderMovesObeyed: [0, 1], huntDetach: [0, 1], cmdStatLeans: [0, 1], huntDetachWhole: [0, 1], aoPostures: [0, 1], divisionOwner: [0, 1], admiralNeedsModel: [0, 1], longMapLine: [0, 1], cmdFormRealSize: [0, 1], cmdCapShare: [0, 1], cmdCapLongGuns: [0, 1], moonOrbits: [0, 1], dockHoldModel: [0, 1], dockRepairRefit: [0, 1], refitTrips: [0, 1], dockSpareModel: [0, 1], dockSpareSwarm: [0, 1], scuttleOnLedger: [0, 1], dockEvoModel: [0, 1], dockEvoSwarmSplit: [0, 1], matchupsInPlay: [0, 1], calmShips: [0, 1], cmRenderParts: [0, 1], simBudgetModel: [0, 1], simKeepPace: [0, 1], closeWarmAll: [0, 1], closeKeepPictures: [0, 1], allyShoveOff: [0, 1], allyNudge: [0, 1], divisionSpots: [0, 1], divisionSpotsInFight: [0, 1], campaignSensors: [0, 1], showBoost: [0, 1], coreLoop: [0, 1], coreLoopLine: [0, 1], coreLoopFleetCommand: [0, 1], coreLoopFleetDivisions: [0, 1], coreLoopRecompose: [0, 1], coreLoopAlienCommand: [0, 1], divisionMergeSmall: [0, 1], mergeFarOutOfContact: [0, 1], berthPairingModel: [0, 1], swarmNestModel: [0, 1], swarmGrowUpModel: [0, 1], swarmOpeningSpread: [0, 1], swarmLifeModel: [0, 1], swarmSurfaceModel: [0, 1], swarmEatsEnemies: [0, 1], swarmEatsHatchlings: [0, 1], fighterHangarModel: [0, 1], fighterLaunchModel: [0, 1], hangarRefillFromFleet: [0, 1], hangarRestock: [0, 1], wingModel: [0, 1], wingAirGroups: [0, 1], hangarRefillFree: [0, 1], swarmCarrierRegrow: [0, 1], hangarOrphansStay: [0, 1], tenderDocking: [0, 1], supplyRuns: [0, 1], cargoKept: [0, 1], ferryRuns: [0, 1], stationFighterGuard: [0, 1], stationNoSquadron: [0, 1], stationCrewSquad: [0, 1], stationPass: [0, 1], droneJamModel: [0, 1], divisionPaceModel: [0, 1], swarmFormations: [0, 1], facingVsTarget: [0, 1], facingTwoSided: [0, 1], freshSide: [0, 1], crossT: [0, 1], facingDodge: [0, 1], placesPicket: [0, 1], placesPicketSwarm: [0, 1], campaignStandoffPark: [0, 1], placesWithdrawOrder: [0, 1], placesWithdrawGuardDry: [0, 1], campaignLiveYardDawn: [0, 1], longMapReach: [0, 1], longMapLeash: [0, 1], longMapFog: [0, 1], sleepShips: [0, 1, 2], campaignResourceGate: [0, 1], bbAcid: [0, 1], bbRegrow: [0, 1], bbBurst: [0, 1], bbMissileStoreBySize: [0, 1], bbBeams: [0, 1], bbHeatModel: [0, 1], bbMissiles: [0, 1], bbPointDefence: [0, 1], bbLineOfFire: [0, 1], tightOrbit: [0, 1], placesCrush: [0, 1], placesMassAttack: [0, 1], assaultSendAll: [0, 1], assaultReachOnly: [0, 1], placesNoLeapfrog: [0, 1], placesClaimKeeps: [0, 1], placesClaimFirm: [0, 1], placesSwarmPress: [0, 1], commandModel: [0, 1], stationRebuild: [0, 1], stationHullMend: [0, 1], cmdHelpMarches: [0, 1], cmdOpCommit: [0, 1, 2], cmdPassThrough: [0, 1, 2], orgScale: [0, 1], campaignLateAdmiral: [0, 1], campaignStartKit: [0, 1], placesFacilityApart: [0, 1], campaignFacilityApart: [0, 1], placesHoldClear: [0, 1], campaignHoldClear: [0, 1], campaignModel: [0, 1], officerCarryOver: [0, 1], campaignAutosave: [0, 1], placesRetry: [0, 1], placesSweep: [0, 1], placesDecisive: [0, 1], siegeYardSlowdown: [0, 1], placesModel: [0, 1], placesAllowAbandon: [0, 1], placesTheatre: [0, 1], designModel: [0, 1, 2], bureauBattle: [0, 1], moduleDamage: [0, 1], pressModel: [0, 1], partLossCall: [0, 1], survivalModel: [0, 1], allowAbandon: [0, 1], weaponModel: [0, 1], formationModel: [0, 1], lockStep: [0, 1], reorgModel: [0, 1], movementModel: [0, 1], hitModel: [0, 1, 2], tacticsModel: [0, 1], flightAssist: [0, 1], retreatFiring: [0, 1], overheatFallback: [0, 1], newSetupDefaults: [0, 1], unmannedRearGuard: [0, 1], simultaneousFire: [0, 1], officerModel: [0, 1], promoteNeedsVacancy: [0, 1], divisionTier: [0, 1], successionMode: [0, 1, 2], stagingModel: [0, 1] };
 // Rule switches that an imported file may lack: a missing one is read as 0 (the file was made before the rule existed), not as this version's default (stage 12).
 const SETTING_SWITCHES_OLD_FILES = ['commandModel', 'orgScale', 'movementModel', 'hitModel', 'tacticsModel', 'newSetupDefaults', 'simultaneousFire', 'officerModel', 'divisionTier', 'stagingModel', 'reorgModel', 'formationModel', 'lockStep', 'weaponModel', 'survivalModel', 'designModel', 'moduleDamage', 'pressModel', 'placesModel'];
 const MOVE_CLASSIC = 0, MOVE_THRUST = 1;
@@ -24395,6 +24408,39 @@ function rosterForNewCampaign(seed) {
     used[r.name] = true;
     rosterFreshCharacter(r, seed, k);
   }
+  rosterSeatGuests(seed, used);                     // (v383.0) now and then a guest officer takes one of the posts (OFFICER_GUESTS below)
+}
+// (v383.0, Alex 6 Dec) GUEST OFFICERS: a minor easter egg. "The personality matters, the specific rank and stats dont" and "the easter egg is a joke
+// ala civ's ghandi. this character should be hyper aggressive". Each guest turns up in about one new war in `odds` (decided by the war's officer seed,
+// so the same seed always gives the same answer). When one does, they take the place of one of our squadron officers (Lieutenant to Captain): the post
+// keeps its rank, skills and service, and the guest brings only their name, face and personality.
+//   pinAxes: personality numbers the guest ALWAYS has, in every battle, whatever happens: learning, losses and the Shaken scar never move them
+//   (officerFromRecord, 5b, and the write-back, 5l, put them back). Stuart Summers is pinned at the very top of boldness, the bottom of
+//   discipline and the top of rein: he closes in, holds on, charges whatever the orders say and lets every ship off the leash.
+//   face: the face Alex made for him in the face editor (from his officer code, game v382.0), so he always looks the same.
+// A guest who is already in the player's library and on duty is left out (the library brings them in itself).
+const OFFICER_GUESTS = [
+  { name: 'Stuart Summers', odds: 0.2, pinAxes: { boldness: 1, discipline: 0, rein: 1 },
+    face: { seed: 296621649, skin: 0.02, under: -0.44, faceW: 1.025, faceLen: 0.92, jaw: 1.09, chin: 0.94, cheek: 1.05, noseW: 1.18, noseLen: 1.055, lips: 0.88,
+            eyeSize: 1.095, yaw: 0.06, pitch: -0.09, lightH: 0.88, ageAdd: -3, sex: 'm', origin: 'celtic', eyeCol: 'brown', hairCol: 'dark', beard: 'short',
+            hat: 'peaked', expr: 'scowl', lightTone: 'amber' } }
+];
+function rosterSeatGuests(seed, used) {
+  OFFICER_GUESTS.forEach(function (g, gi) {
+    if (hash32(((seed >>> 0) ^ 0x6e57a1) + gi * 0x9e3779b1) / 4294967296 >= g.odds) return;
+    if (typeof olEntries === 'function' && olEntries().some(function (e) { return e.duty && e.name === g.name; })) return;
+    const posts = [];
+    for (let k = 0; k < OFFICER_ROSTER.length; k++) { const r = OFFICER_ROSTER[k]; if (r.side === 0 && rankTier(r.rank) === 'squadron' && !r.guest) posts.push(k); }
+    if (!posts.length) return;
+    const k = posts[hash32((seed >>> 0) ^ 0x1c0ffee ^ gi) % posts.length], r = OFFICER_ROSTER[k];
+    delete used[r.name];
+    r.name = g.name; r.guest = gi + 1; r.pinAxes = copyJson(g.pinAxes); r.face = copyJson(g.face);
+    for (const id in g.pinAxes) r.axes[id] = g.pinAxes[id];
+    // anyone else whose name is now too like the guest's (same surname and first initial) gets a fresh one
+    const mine = {}; mine[g.name] = true;
+    OFFICER_ROSTER.forEach(function (o, j) { if (j !== k && o.side === 0 && officerNameClash(o.name, mine)) { delete used[o.name]; o.name = randomOfficerName(0, o.rank, (seed >>> 0) ^ 0x6e57a1, 2000 + j, Object.assign({}, used, mine)); used[o.name] = true; } });
+    used[g.name] = true;
+  });
 }
 // A number from 0 to 1 for officer k's j-th character draw: depends only on the seed (a different mix from the names', so the names do not change).
 function officerTraitRand(seed, k, j) { return hash32(((seed >>> 0) ^ 0x51ed27a3) ^ Math.imul(k * 16 + j + 1, 0x85EBCA6B)) / 4294967296; }
@@ -45706,7 +45752,7 @@ function theatreOperation(a, th, v) {
     if (pressure) op.pressure = [];                                                           // (moved above: not let go a second time)
     end('is called off: ' + why);
   };
-  const abort = theatreAbortOdds(a);                                                           // (v27.1: the Swarm's own, lower)
+  const abort = op.frontLine === true && typeof frontLineAbortOdds === 'function' ? frontLineAbortOdds(a) : theatreAbortOdds(a);   // (v27.1: the Swarm's own, lower; v386.0: the front line's assault keeps going under the old bar)
   if (op.phase === 'gather') {
     if (odds < abort) { callOff('the odds fell to ' + odds.toFixed(2) + ' to 1 while gathering'); return; }
     let there = 0;
@@ -45908,7 +45954,8 @@ function theatreLaunch(a, th, v, live) {
     if (theatreNoLeapfrog(a) && theatreRouteBlocked(side, c0.x, c0.y, k)) continue;              // (v158.0) never past a place the enemy holds: that one comes first
     const d0 = theatreDist(c0.x, c0.y, p.x, p.y), decisive = SETTINGS.placesDecisive === 1;
     const threat = theatreTargetThreat(v, k, d0) + (decisive ? SETTINGS.placesReachShare * theatreReachThreat(v, k, d0) : 0);   // (placesDecisive: and the enemy's help that gets there first)
-    const need = threat * theatreBarFor(a, v, k, bar) * (decisive ? 1 + theatreFailRaise(th, k, v) : 1);   // (placesDecisive: higher after attacks there were called off)
+    let need = threat * theatreBarFor(a, v, k, bar) * (decisive ? 1 + theatreFailRaise(th, k, v) : 1);   // (placesDecisive: higher after attacks there were called off)
+    if (typeof frontLineNeed === 'function') need = frontLineNeed(a, th, k, threat, need);         // (v386.0, 06c9d) our front line at the place: frontLineAssaultFloor x the threat is enough
     const claim = threat <= 0.25 * pool[0].strength;                                              // nobody (much) to fight: a claim, no gathering
     const mass = !claim && theatreMassOn(a);                                                    // (v148.0) massing: every spare Division goes, not just enough
     const edgeOn = !claim && typeof swarmEdgeOn === 'function' && swarmEdgeOn(a);               // (v374.1) the Swarm's edge: everything in reach goes, the edge fights and the rest stands as pressure
@@ -45939,6 +45986,7 @@ function theatreLaunch(a, th, v, live) {
   const odds = best.threat > 0 ? best.sum / best.threat : 99;
   const op = { target: best.k, stage: stage, divs: best.take.slice(), phase: 'gather', at: simTime, goAt: -1, odds: odds, there: 0 };
   th.op = op; th.ops++; th.lastLaunchAt = simTime;
+  if (typeof frontLineMarkOp === 'function') frontLineMarkOp(a, th, op);                          // (v386.0, 06c9d) launched with our front line at the place: called off only under half the floor
   if (typeof swarmEdgeOn === 'function' && swarmEdgeOn(a)) {                                       // (v374.1) THE FIRING EDGE: the nearest Divisions up to swarmEdgeDepth x our front rank; the rest stand behind as the pressure
     const need = swarmEdgeNeed(a, best.k, best.threat), split = swarmEdgeSplit(op.divs, need, a, p);   // (v374.5) a Division far over the need is cut by squadron
     (th.edgeLog = th.edgeLog || []).push({ t: simTime, target: best.k, divs: op.divs.length, sum: Math.round(best.sum), need: Math.round(need), front: Math.round(swarmEdgeOurFront(a, best.k)), threat: Math.round(best.threat), edge: split.edge.length, cuts: split.cuts, pressure: split.pressure.length, edgeSum: Math.round(split.sum) });   // (the tools read it: tools/v374.1)
@@ -48087,6 +48135,7 @@ function aoRelease(a, dv) {
 }
 // Is this Division in a fight the posture ordered (so the line leaves it alone)?
 function aoBusy(ao, dv) {
+  if (frontLineOn(dv.side) && frontLineRides(dv)) return true;                                   // (v386.0, 06c9d) standing on the front line (the Assault Fleet, or the front AO's Defence Fleets gone out with it): the AO's line leaves it there
   if (ao.posture === 'meet') return ao.engage && dv.placeTask === 'meet';
   if (ao.posture === 'retake') return ao.go && ao.target >= 0 && dv.place === ao.target && battlePlaces[ao.target].owner !== dv.side;
   return false;
@@ -48128,6 +48177,7 @@ function aoStep(a, th, v, live, offer) {
   if (look) aoLook(a, th, live);
   if (adm) aoMobStep(a, th, live, look);                                                         // (v211.0, 06c8) a mass mobilization: called on a look, ended as soon as its time is up
   if (adm) aoAdvanceStep(a, th, v, live);                                                       // (v210.0, 06c7) the War Council's Take order, the Advance and its forward stations
+  if (frontLineOn(a.side)) frontLineStep(a, th, v, live);                                        // (v386.0, 06c9d) the floating front line: where it stands now, and the waiting Assault Fleet posted on it
   if (aoFrontReserveOn(a.side) && S.list.size > 0) aoFrontReserveStep(a, th, v);                // (v286.0, 06c9) a waiting Assault Fleet moves up to the front, or to the AO that needs help
   const taken = new Set();
   if (aoFrontReserveOn(a.side)) for (const dv of live) if (aoMovingUp(dv)) taken.add(dv);        // (v286.0) on its way there: the old place rules leave it alone too
@@ -48145,6 +48195,7 @@ function aoStep(a, th, v, live, offer) {
     for (const dv of D.line) taken.add(dv);
     for (const dv of D.assault) { taken.add(dv); if (ao.line.posture !== 'committed' && (ao.posture === 'hold' || ao.posture === 'meet')) offer.push(dv); }
   });
+  if (frontLineOn(a.side)) for (const dv of live) if (frontLineRides(dv) && !taken.has(dv)) { taken.add(dv); offer.push(dv); }   // (v386.0, 06c9d) a Division on the front line between two AOs: no old place rule takes it, but the Advance's attack may
   if (adm) aoFleetOrders(a, th);                                                                // (v210.0, 06c7) every Fleet's one standing order
   th.plan = aoPlanText(a, th, S);
   return live.filter(function (dv) { if (taken.has(dv)) return false; dv.aoBusy = false; return true; });
@@ -48810,7 +48861,7 @@ function aoAdvanceStep(a, th, v, live) {
   else {
     const o = aoAdvanceOdds(a, th, v, divs, k);
     aoAdvSet(a, adv, 'wait', th.retryAt[k] > simTime ? 'the last attack on ' + p.name + ' was called off: it tries again in ' + Math.round(th.retryAt[k] - simTime) + ' s'
-      : (!o.ok && o.threat > 0 ? p.name + ' is too strong for the Assault Fleet for now (' + (o.sum / o.threat).toFixed(2) + ' to 1, it wants ' + (o.need / o.threat).toFixed(2) + ')' : 'gathering for ' + p.name));
+      : (!o.ok && o.threat > 0 ? p.name + ' is too strong for the Assault Fleet for now (' + (o.sum / o.threat).toFixed(2) + ' to 1, it wants ' + (o.need / o.threat).toFixed(2) + ')' + (frontLineOn(side) && frontLineWords(th) ? '; ' + frontLineWords(th) : '') : 'gathering for ' + p.name));   // (v386.0) and where the front line stands
   }
 }
 // An AO's name for the Dispatches when we hold nothing in it yet.
@@ -48824,7 +48875,8 @@ function aoAdvanceOdds(a, th, v, divs, k) {
   let sum = 0, d0 = Infinity;
   for (const dv of divs) { sum += q * aoStrength(a, dv); const c = divisionCentre(dv); d0 = Math.min(d0, theatreDist(c.x, c.y, p.x, p.y)); }
   const threat = theatreTargetThreat(v, k, d0) + (decisive ? SETTINGS.placesReachShare * theatreReachThreat(v, k, d0) : 0);
-  const need = threat * theatreBarFor(a, v, k, theatreAttackBar(a)) * (decisive ? 1 + theatreFailRaise(th, k, v) : 1);
+  let need = threat * theatreBarFor(a, v, k, theatreAttackBar(a)) * (decisive ? 1 + theatreFailRaise(th, k, v) : 1);
+  if (typeof frontLineNeed === 'function') need = frontLineNeed(a, th, k, threat, need);           // (v386.0, 06c9d) the front line at the place: the floor is enough
   return { sum: sum, threat: threat, need: need, ok: divs.length > 0 && sum >= need };
 }
 // (06c theatreLaunch) May the old attack go for this place now? Only the Advance's one target (and never while it halts or guards a station).
@@ -48906,7 +48958,7 @@ function aoFallBackOut(a, th, v, ao, all) {
 // B. Every Fleet has one standing order
 // ---------------------------------------------------------------------
 const AO_ORDER_WORDS = { form: 'Form the line at', meet: 'Meet', close: 'Close in round', retake: 'Retake', gather: 'Gather at', cross: 'Cross to', take: 'Take', handover: 'Hand over',
-                         support: 'Support', reserve: 'Reserve behind the line at', refit: 'Refit at', fallback: 'Fall back to' };
+                         support: 'Support', reserve: 'Reserve behind the line at', frontline: 'Hold the front line toward', refit: 'Refit at', fallback: 'Fall back to' };
 // The standing order of a Fleet now (its id, or '' before the Admiral has given one).
 function aoFleetOrderId(F) { return F && F.standing ? F.standing.id : ''; }
 function aoOrderGive(a, F, id, what, ao, place) {
@@ -48941,6 +48993,7 @@ function aoFleetOrders(a, th) {
     if (F.purpose === 'defence') {
       const ao = S.list.get(aoFleetAo(F));
       if (!ao || ao.posture === '' || ao.posture === 'advance') continue;
+      if (frontLineOn(side) && th.fl && th.fl.defRiders > 0 && th.fl.b >= 0 && cmdFleetDivisions(F).some(function (dv) { return frontLineRides(dv); })) { aoOrderGive(a, F, 'frontline', battlePlaces[th.fl.b].name + ', as far as its fuel reaches', ao.id, th.fl.b); continue; }   // (v386.0, 06c9d) gone out to the front line with the Assault Fleet
       const o = aoPostureOrder(a, ao, F);
       aoOrderGive(a, F, o[0], o[1], ao.id, o[2]);
     } else if (F.purpose === 'assault') {
@@ -48960,6 +49013,7 @@ function aoFleetOrders(a, th) {
         if (!ao) continue;
         const defs = aoFleetsIn(side, ao.id), top = ao.top >= 0 ? battlePlaces[ao.top].name : aoPlain(ao.name);
         if (ao.mob && ao.mob.on) aoOrderGive(a, F, 'support', 'the push in the ' + aoPlain(ao.name) + ' under ' + ao.mob.leadName, ao.id, ao.top);
+        else if (frontLineOn(side) && th.fl && th.fl.riders > 0 && th.fl.b >= 0) aoOrderGive(a, F, 'frontline', battlePlaces[th.fl.b].name, ao.id, th.fl.b);   // (v386.0, 06c9d) standing on the floating front line
         else if ((ao.line && ao.line.posture === 'committed') || (aoFrontReserveOn(side) && th.front && th.front.ao === ao.id && th.front.why === 'help')) aoOrderGive(a, F, 'support', 'the ' + (defs.length > 0 ? defs[0].name : 'line') + ' in the ' + aoPlain(ao.name), ao.id, ao.top);
         else aoOrderGive(a, F, 'reserve', top, ao.id, ao.top);
       }
@@ -49415,6 +49469,7 @@ function aoFrontReserveStep(a, th, v) {
   const from = new Set();
   for (const dv of aoAssaultDivisions(a)) {
     if (theatreInOp(th, dv) || aoFallingBack(dv) || dv.placeTask === 'fall back') continue;
+    if (frontLineOn(side) && frontLineRides(dv)) continue;                                         // (v386.0, 06c9d) it stands on the front line
     const here = vaOwnAoOf(divisionCentre(dv).x);
     if (here === ao.id) { if (dv.aoUpTo >= 0) dv.aoUpTo = -1; continue; }                       // (already there: the AO's own line puts it in reserve)
     if (dv.aoUpTo === k && dv.place === k) continue;                                             // (on its way)
@@ -49580,6 +49635,266 @@ function delverPlanLead(a) {
   return '';
 }
 // =====================================================================
+// 5x9d. THE FLOATING FRONT LINE  (v386.0, SETTINGS.frontLine 1: the long map, our side; 0 = v374.8)
+//
+//   Alex (6 Dec 2026): "what i want is a floating 'front' line, and for the humans to always sit close to that line. the line should move based on
+//   new logic. it tug of wars on a delayed real time, sitting in between the human ships and the alien ships. the old attack confidence ratio should
+//   influence how far in front or behind that line the human ships are willing to go. but if the human ships are actively successful and pushing
+//   the swarm back, the line moves forward, and assaults will happen."
+//
+//   WHY. With the Swarm's built-in 3 to 1 advantage (v374.8) the Assault Fleet hardly ever had the odds the Advance asked for (placesAttackOdds 1.5
+//   x the enemy at the place), so it waited in reserve behind the Defence line, at Earth or Luna, for a hundred weeks, and nothing of ours ever
+//   stood forward of our own places. The front was wherever the Swarm chose to attack.
+//
+//   THE LINE. One point on the LANE from the place of ours nearest the front (06c3 longPlayOf: Luna, say) to the enemy place the Advance is going
+//   for (or, with no Take order, the nearest enemy place: Phobos, say). The line crosses the lane at that point; it is kept as a share f of the way
+//   (0 = at our place, 1 = at theirs). Every frontLineLookSeconds the Admiral:
+//     1. finds the MIDPOINT between the two sides: the strength-weighted centre of our ships in the corridor (the Assault Fleet, and the Defence
+//        Fleets of the front AO) and of the enemy ships in it (what our picture sees; stations left out), each as a share of the lane, and halves them.
+//        With no enemy in the corridor the midpoint is their place; with no ships of ours it is ours.
+//     2. judges the TUG from the fighting near the line in the last frontLineWindow (one war week): ship value destroyed within frontLineNearShare of
+//        the lane of the line, theirs against ours. WINNING when we destroyed frontLineWinRatio (1.5) times what we lost, and the enemy near the line
+//        is not more than frontLineBrake (2) times us (a fleet is not pushing back a mass twice its size, whatever the kill count says); LOSING when
+//        they did that to us; EVEN otherwise (nobody fighting near the line too).
+//     3. moves the line, delayed: winning, toward the midpoint but never back; losing, toward the midpoint but never forward; even, toward the
+//        midpoint at half the pace. Each look closes 1 - 0.5^(dt / frontLineHalfLife) of the gap: half the gap in a war week, so a fight does not
+//        throw the line about, and a quiet lane lets it settle between the two sides.
+//   WHERE OUR SHIPS STAND. While the Assault Fleet is waiting (06c9 aoFrontWaiting: no attack of its own under way) its Divisions stand ON the line,
+//   side by side across the lane, facing the enemy, at a STANDOFF the old attack confidence sets: confidence = the Advance's odds for its target over
+//   the odds it wants (06c7 aoAdvanceOdds); at 1 the Fleet stands on the line, at 1.5 or more frontLineStandoff ahead of it, at 0.5 or less that far
+//   behind it. Never inside the target's circle, never beyond a Division's fuel (06c3 longDivisionRoadOk: it stands as far up the lane as its fuel
+//   allows, or stays in the old reserve). The Defence line's own rules win when the front AO is pressed, or when some AO of ours asks for help
+//   (06c9 picks 'help'): the Fleet goes back to the old reserve or into that line, and comes out again when it is over.
+//   ASSAULTS. When the line has reached the target (within frontLineAssaultReach of its circle) the Advance may attack at frontLineAssaultFloor (0.5)
+//   to 1 instead of the old bar, and such an attack is only called off under half that floor. Winning fights carry the line to the place; the place
+//   is then assaulted. That is Alex's rule: success moves the line, the line brings the assault.
+//   The line is kept in the save (campaign.theatre.frontLine), drawn on the Admiral's view (27-7c frontLineDraw) and said in the Assault Fleet's
+//   standing order ('Hold the front line toward Phobos'). The Swarm's own rules (06c3, the stream) are untouched: this is our side only.
+//   Check: tools/v386.0/front-line-check.js.
+// =====================================================================
+
+function frontLineOn(side) { return side === 0 && SETTINGS.frontLine === 1 && aoAdmiralOn(side) && aoFrontReserveOn(side) && longCmdOn(); }
+// The front-line state on the Admiral's theatre state (not saved; f and the state are copied to campaign.theatre.frontLine each look).
+function frontLineOf(th) {
+  if (!th.fl) {
+    th.fl = { f: -1, state: 'even', lookAt: -Infinity, since: -1, a: -1, b: -1, len: 0, ux: 1, uy: 0, mid: 0.5, kills: [], K: 0, L: 0, oursNear: 0, theirsNear: 0, conf: 1, standoff: 0, post: -1, riders: 0, why: '', log: [] };
+    const T = aoTheatreRec();
+    if (T && T.frontLine && isFinite(T.frontLine.f)) { th.fl.f = clampNumber(T.frontLine.f, 0, 1); th.fl.state = T.frontLine.state || 'even'; }
+  }
+  return th.fl;
+}
+// The lane now: our front place a, the target b (the Advance's, else the nearest enemy place), its length and direction. False when there is none.
+function frontLineLane(a, th, fl) {
+  const M = longPlayOf(a.side), adv = aoAdvOf(th);
+  let b = adv.target >= 0 && battlePlaces[adv.target].owner !== a.side ? adv.target : M.target;
+  // the lane is kept while it still holds: the enemy place it ends at stays the end while the enemy holds it, it is in play and the Advance goes for
+  // that AO (moons orbit: the Advance's nearest place flips between Phobos and Deimos look to look, and a line that flipped with it forgot its fighting)
+  if (fl.b >= 0 && fl.b < battlePlaces.length && battlePlaces[fl.b].owner !== a.side && M.play[fl.b] === 1 && (b < 0 || aoOfPlace(b) === aoOfPlace(fl.b))) b = fl.b;
+  let A = M.front;
+  if (!(A >= 0) || !(b >= 0)) return false;
+  // our place nearest the target is the lane's start (longPlayOf's front is the place nearest ANY enemy place: with several in play it can be another)
+  const B = battlePlaces[b];
+  let bestD = Infinity;
+  for (const k of M.own) { if (M.play[k] !== 1) continue; const p = battlePlaces[k]; const d = theatreDist(p.x, p.y, B.x, B.y); if (d < bestD) { bestD = d; A = k; } }
+  if (fl.a >= 0 && fl.a < battlePlaces.length && battlePlaces[fl.a].owner === a.side && M.play[fl.a] === 1 && fl.a !== A) {   // (ours too: kept while it is ours and in play, unless the new one is a region nearer)
+    const P0 = battlePlaces[fl.a], d0 = theatreDist(P0.x, P0.y, B.x, B.y);
+    if (d0 < bestD + longMapSlotWidth()) A = fl.a;
+  }
+  const P = battlePlaces[A], dx = B.x - P.x, dy = B.y - P.y, len = Math.sqrt(dx * dx + dy * dy);
+  if (!(len > 1000)) return false;
+  if (fl.a !== A || fl.b !== b) { fl.kills = []; fl.K = 0; fl.L = 0; }                            // (a new lane: the old fighting was about another)
+  fl.a = A; fl.b = b; fl.len = len; fl.ux = dx / len; fl.uy = dy / len;
+  return true;
+}
+// A point's share along the lane and its distance from it.
+function frontLineProject(fl, x, y) {
+  const P = battlePlaces[fl.a], rx = x - P.x, ry = y - P.y;
+  const t = (rx * fl.ux + ry * fl.uy) / fl.len, perp = Math.abs(-rx * fl.uy + ry * fl.ux);
+  return { t: t, perp: perp };
+}
+// The point on the lane at share t.
+function frontLinePoint(fl, t) { const P = battlePlaces[fl.a]; return { x: P.x + fl.ux * fl.len * t, y: P.y + fl.uy * fl.len * t }; }
+// (06d placesNoteLoss, from 05-5 killShip on a places map) A ship destroyed: noted with where it died, for the tug. Both sides' deaths, our Admiral's record.
+function frontLineNoteKill(i, st) {
+  if (!(SETTINGS.frontLine === 1) || !campaign || typeof admirals === 'undefined' || !admirals[0] || !admirals[0].theatre || !admirals[0].theatre.fl) return;
+  const fl = admirals[0].theatre.fl;
+  if (!(fl.a >= 0) || stImmobile[st] === 1) return;
+  const pr = frontLineProject(fl, shipX[i], shipY[i]);
+  if (pr.t < -0.5 || pr.t > 1.5 || pr.perp > longMapSlotWidth()) return;
+  fl.kills.push({ t: simTime, side: shipSide[i], v: shipValueOf(st), f: pr.t });
+  if (fl.kills.length > 4000) fl.kills.splice(0, fl.kills.length - 4000);
+}
+// The strength-weighted centre (as a share of the lane) of our ships and of theirs in the corridor, and how much of each stands near the line.
+function frontLineCentres(a, th, fl, live) {
+  const side = a.side, pic = a.picture, slot = longMapSlotWidth(), near = Math.max(0.05, SETTINGS.frontLineNearShare), f = fl.f;
+  const frontAo = aoOfPlace(fl.a);
+  let os = 0, ot = 0, on = 0, ts = 0, tt = 0, tn = 0;
+  for (const dv of live) {
+    if (dv.transfer !== null || divisionAliveSquads(dv).length === 0) continue;
+    if (dv.coreRole !== 'assault' && !(dv.coreRole === 'line' && aoOfDivision(th, dv) === frontAo)) continue;
+    const c = divisionCentre(dv), pr = frontLineProject(fl, c.x, c.y);
+    if (pr.perp > slot || pr.t < -0.5 || pr.t > 1.5) continue;
+    const s = aoStrength(a, dv);
+    os += s; ot += s * clampNumber(pr.t, 0, 1);
+    if (f >= 0 && Math.abs(pr.t - f) <= near) on += s;
+  }
+  for (let c = 0; c < pic.contactCount; c++) {
+    const e = pic.contacts[c];
+    if (sqAlive[e] <= 0 || stImmobile[(1 - side) * TYPE_COUNT + sqType[e]] === 1) continue;
+    const pr = frontLineProject(fl, pic.cX[e], pic.cY[e]);
+    if (pr.perp > slot || pr.t < -0.5 || pr.t > 1.5) continue;
+    const s = pic.cStrength[e];
+    ts += s; tt += s * clampNumber(pr.t, 0, 1);
+    if (f >= 0 && Math.abs(pr.t - f) <= near) tn += s;
+  }
+  const ours = os > 0 ? ot / os : 0, theirs = ts > 0 ? tt / ts : 1;
+  return { ours: ours, theirs: theirs, mid: 0.5 * (ours + theirs), oursNear: on, theirsNear: tn, oursAll: os, theirsAll: ts };
+}
+// The tug: what the fighting near the line in the window says ('winning' | 'losing' | 'even'), with the two sums.
+function frontLineTug(a, fl, cen) {
+  const W = Math.max(60, SETTINGS.frontLineWindow), near = Math.max(0.05, SETTINGS.frontLineNearShare), f = fl.f;
+  while (fl.kills.length > 0 && simTime - fl.kills[0].t > W) fl.kills.shift();
+  let K = 0, L = 0;
+  for (const r of fl.kills) { if (Math.abs(r.f - f) > near) continue; if (r.side === a.side) L += r.v; else K += r.v; }
+  fl.K = K; fl.L = L;
+  const ratio = Math.max(1, SETTINGS.frontLineWinRatio), brake = Math.max(1, SETTINGS.frontLineBrake);
+  if (K > 0 && K >= ratio * L && !(cen.theirsNear > brake * Math.max(cen.oursNear, 1e-9))) return 'winning';
+  if (L > 0 && L >= ratio * K) return 'losing';
+  return 'even';
+}
+// The old attack confidence for the standoff: the Advance's odds for its target over the odds it wants (1 with no target, or nothing to fight).
+function frontLineConfidence(a, th, v, divs) {
+  const adv = aoAdvOf(th);
+  if (!(adv.target >= 0) || divs.length === 0) return 1;
+  const o = aoAdvanceOdds(a, th, v, divs, adv.target);
+  if (!(o.need > 0)) return 1.5;
+  return o.sum / o.need;
+}
+// Is this Division standing on the front line now (posted there this look or the last)?
+function frontLineRides(dv) { return dv.frontRide >= 0 && simTime - dv.frontRide <= 2 * Math.max(10, SETTINGS.frontLineLookSeconds) + 5; }
+// Has the line reached the target (within frontLineAssaultReach of its circle)?
+function frontLineAtTarget(th, k) {
+  const fl = th && th.fl;
+  if (!fl || !(fl.f >= 0) || fl.b !== k) return false;
+  const B = battlePlaces[k], reach = (B.radius + Math.max(0, SETTINGS.frontLineAssaultReach)) / fl.len;
+  return fl.f >= 1 - reach;
+}
+// (06c7 aoAdvanceOdds, 06c theatreLaunch) The odds the Advance needs at the target with the line there: frontLineAssaultFloor x the threat, when that is
+// less than the old need. The old need otherwise.
+function frontLineNeed(a, th, k, threat, need) {
+  if (!frontLineOn(a.side) || !frontLineAtTarget(th, k)) return need;
+  return Math.min(need, threat * Math.max(0, SETTINGS.frontLineAssaultFloor));
+}
+// (06c theatreLaunch) A new attack of ours launched with the line at its target is the line's: it is called off only under half the floor.
+function frontLineMarkOp(a, th, op) { if (frontLineOn(a.side) && op && op.target >= 0 && frontLineAtTarget(th, op.target)) op.frontLine = true; }
+function frontLineAbortOdds(a) { return Math.min(SETTINGS.placesAbortOdds, 0.5 * Math.max(0, SETTINGS.frontLineAssaultFloor)); }
+// THE STEP (06c6 aoStep, after the Advance and before the front reserve).
+function frontLineStep(a, th, v, live) {
+  const side = a.side, fl = frontLineOf(th);
+  if (simTime - fl.lookAt < Math.max(10, SETTINGS.frontLineLookSeconds)) return;
+  fl.lookAt = simTime;
+  const T = aoTheatreRec();
+  if (!frontLineLane(a, th, fl)) { fl.riders = 0; fl.post = -1; fl.why = 'no lane'; return; }
+  const dt = fl.since >= 0 ? simTime - fl.since : Math.max(10, SETTINGS.frontLineLookSeconds);
+  fl.since = simTime;
+  // 1. the midpoint; 2. the tug; 3. the move
+  const cen = frontLineCentres(a, th, fl, live);
+  fl.mid = cen.mid; fl.oursNear = cen.oursNear; fl.theirsNear = cen.theirsNear;
+  if (!(fl.f >= 0)) fl.f = clampNumber(cen.mid, 0, 1);                                              // (the first look: the line starts between the two sides)
+  const state = frontLineTug(a, fl, cen);
+  let target = fl.f, half = Math.max(60, SETTINGS.frontLineHalfLife);
+  if (state === 'winning') target = Math.max(fl.f, cen.mid);
+  else if (state === 'losing') target = Math.min(fl.f, cen.mid);
+  else { target = cen.mid; half *= 2; }
+  const share = 1 - Math.pow(0.5, dt / half);
+  const was = fl.f;
+  fl.f = clampNumber(fl.f + (target - fl.f) * share, 0, 1);
+  if (state !== fl.state) {
+    const B = battlePlaces[fl.b];
+    logEvent(side, 'Admiral: the front line toward ' + B.name + ' is ' + (state === 'winning' ? 'MOVING FORWARD: our ships are winning the fighting on it' : state === 'losing' ? 'FALLING BACK: our ships are losing the fighting on it' : 'holding between the two sides') + ' (' + Math.round(100 * fl.f) + '% of the way).');
+  }
+  fl.state = state;
+  if (T) T.frontLine = { f: fl.f, state: state, a: battlePlaces[fl.a].id, b: battlePlaces[fl.b].id, week: campaign.week };
+  fl.log.push({ t: simTime, f: fl.f, mid: cen.mid, state: state, K: Math.round(fl.K), L: Math.round(fl.L), on: Math.round(cen.oursNear), tn: Math.round(cen.theirsNear) });
+  if (fl.log.length > 600) fl.log.splice(0, fl.log.length - 600);
+  // where the Assault Fleet stands: on the line, at the standoff the old confidence sets
+  const divs = aoAssaultDivisions(a);
+  fl.conf = frontLineConfidence(a, th, v, divs);
+  const span = Math.max(0.05, SETTINGS.frontLineStandoffSpan);
+  fl.standoff = Math.max(0, SETTINGS.frontLineStandoff) * clampNumber((fl.conf - 1) / span, -1, 1);
+  const B = battlePlaces[fl.b], keepOut = (B.radius + 6000) / fl.len;
+  let post = clampNumber(fl.f + fl.standoff / fl.len, 0, Math.max(0, 1 - keepOut));
+  fl.post = post;
+  // the old rules win: the Fleet is not waiting, the front AO is pressed, or an AO of ours asks for help
+  const S = aoStateOf(th), frontAo = S.list.get(aoOfPlace(fl.a)), pressed = !!frontAo && (aoFrontPressed(frontAo) || (frontAo.line && frontAo.line.posture === 'committed'));
+  const help = th.front && th.front.ao !== '' && th.front.why === 'help' && aoFrontWaiting(th);
+  const pickHelp = help || (function () { const p = aoFrontPick(a, th); return p !== null && p.why === 'help'; })();
+  if (!aoFrontWaiting(th) || pressed || pickHelp) { fl.riders = 0; fl.why = !aoFrontWaiting(th) ? 'the Advance has its target' : (pressed ? 'the front AO is pressed' : 'an AO asks for help'); return; }
+  // the riders, side by side across the lane at the post, facing the enemy
+  const riders = [];
+  for (const dv of divs) {
+    if (theatreInOp(th, dv) || aoFallingBack(dv) || dv.placeTask === 'fall back' || theatreWorn(dv)) continue;
+    let t = post, ok = false;
+    for (let n = 0; n < 12 && t >= 0; n++) { const q = frontLinePoint(fl, t); if (longDivisionRoadOk(side, dv, q.x, q.y)) { ok = true; break; } t -= 0.08; }
+    if (!ok) continue;
+    riders.push({ dv: dv, t: t });
+  }
+  // (Alex, 6 Dec: "the defence fleets should also participate with the front line. going out with the assault fleet as far as they can") the front AO's
+  // Defence Fleets go out with it: every line Division of theirs in no fight, posted as far up the lane as its fuel reaches (a Local ship a region's
+  // width from its anchor), so the Defence stands forward of its place too while the Assault Fleet is on the line
+  let defRiders = 0;
+  if (riders.length > 0 && frontAo) {
+    for (const dv of live) {
+      if (dv.coreRole !== 'line' || dv.transfer !== null || divisionAliveSquads(dv).length === 0 || aoOfDivision(th, dv) !== frontAo.id) continue;
+      if (theatreInOp(th, dv) || aoFallingBack(dv) || dv.placeTask === 'fall back' || theatreWorn(dv) || dv.placeTask === 'meet' || (dv.place >= 0 && battlePlaces[dv.place].owner !== side)) continue;
+      let t = post, ok = false;
+      for (let n = 0; n < 12 && t >= 0; n++) { const q = frontLinePoint(fl, t); if (longDivisionRoadOk(side, dv, q.x, q.y)) { ok = true; break; } t -= 0.08; }
+      if (!ok) continue;
+      riders.push({ dv: dv, t: t }); defRiders++;
+    }
+  }
+  fl.defRiders = defRiders;
+  riders.sort(function (p, q) { return (p.dv.coreRole === 'assault' ? 0 : 1) - (q.dv.coreRole === 'assault' ? 0 : 1) || p.dv.id - q.dv.id; });
+  let width = 0;
+  for (const r of riders) { r.w = Math.max(2000, coreDivisionFrontage(r.dv)); width += r.w; }
+  const nx = -fl.uy, ny = fl.ux;
+  let along = -0.5 * width;
+  for (const r of riders) {
+    const q = frontLinePoint(fl, r.t), off = along + 0.5 * r.w;
+    along += r.w;
+    const x = clampNumber(q.x + nx * off, 0, SETTINGS.worldWidth), y = clampNumber(q.y + ny * off, 0, SETTINGS.worldHeight);
+    r.dv.aoBusy = false; r.dv.aoUpTo = -1; r.dv.lineW = r.w;
+    coreLinePost(a, r.dv, x, y, fl.ux, fl.uy, (r.dv.coreRole === 'assault' ? 'the Assault Fleet holds the front line toward ' : 'the Defence Fleet goes out to the front line toward ') + B.name + ' (' + Math.round(100 * fl.f) + '% of the way, ' + state + (r.t < post - 0.04 ? ', as far as its fuel reaches' : '') + ')', r.w);
+    r.dv.frontRide = simTime;
+  }
+  fl.riders = riders.length; fl.why = riders.length > 0 ? 'standing on the line' : 'no Division can reach the line';
+}
+// The line in a few words for the Advance's 'wait' reason and the plan line ('' with no line).
+function frontLineWords(th) {
+  const fl = th && th.fl;
+  if (!fl || !(fl.f >= 0) || !(fl.b >= 0)) return '';
+  return 'the front line stands ' + Math.round(100 * fl.f) + '% of the way to ' + battlePlaces[fl.b].name + ' (' + fl.state + (fl.riders > 0 ? ', the Assault Fleet on it' : '') + ')';
+}
+// (27-7c) The line on the Admiral's view: a dashed bar across the lane at the line, a fainter one at the Fleet's post, and the words.
+function frontLineDraw(a, z) {
+  const th = a.theatre, fl = th ? th.fl : null;
+  if (!fl || !(fl.f >= 0) || !(fl.a >= 0) || !(fl.b >= 0) || fl.a >= battlePlaces.length || fl.b >= battlePlaces.length) return;
+  const q = frontLinePoint(fl, fl.f), half = 0.3 * longMapSlotWidth(), nx = -fl.uy, ny = fl.ux;
+  const col = fl.state === 'winning' ? '120,230,140' : fl.state === 'losing' ? '255,140,110' : '74,163,255';
+  ctx.save();
+  ctx.setLineDash([24 / z, 12 / z]); ctx.lineWidth = 3 / z; ctx.strokeStyle = 'rgba(' + col + ',0.85)';
+  ctx.beginPath(); ctx.moveTo(q.x - nx * half, q.y - ny * half); ctx.lineTo(q.x + nx * half, q.y + ny * half); ctx.stroke();
+  if (fl.post >= 0 && fl.riders > 0) {
+    const p = frontLinePoint(fl, fl.post);
+    ctx.setLineDash([6 / z, 6 / z]); ctx.lineWidth = 1.5 / z; ctx.strokeStyle = 'rgba(255,220,90,0.7)';
+    ctx.beginPath(); ctx.moveTo(p.x - nx * half * 0.8, p.y - ny * half * 0.8); ctx.lineTo(p.x + nx * half * 0.8, p.y + ny * half * 0.8); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(' + col + ',0.95)'; ctx.font = 'bold ' + (12 / z) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  ctx.fillText('FRONT LINE · ' + fl.state + ' · ' + Math.round(100 * fl.f) + '% of the way to ' + battlePlaces[fl.b].name, q.x, q.y - half - 10 / z);
+  ctx.restore();
+}
+// =====================================================================
 // 5y. THE AO SECURED, THE SIEGE NUMBERS, THE PERIODIC REPORTS AND THE WAR-ROOM VIEW  (v21 stop 4; on a places map only, section 5w)
 //
 //   THE AO SECURED (plan section 3). The whole battlefield is one AO (area of operations). A side SECURES it when either
@@ -49674,6 +49989,7 @@ function placesBucket(x, y) {
   return battlePlaces.length;
 }
 function placesNoteLoss(i) {
+  if (typeof frontLineNoteKill === 'function') frontLineNoteKill(i, shipSide[i] * TYPE_COUNT + shipType[i]);   // (v386.0, 06c9d) where it died, for the front line's tug of war
   if (placesTally === null) return;
   const side = shipSide[i];
   placesTally.lost[placesBucket(shipX[i], shipY[i])][side]++; placesTally.totalLost[side]++;
@@ -70462,6 +70778,7 @@ function officerFromRecord(rec, serial, st) {
   if (Array.isArray(rec.medals)) rec.medals.forEach(function (m) { const medal = medalById(m.id); if (medal && medal.effect && !medal.effect.skill) Object.assign(o.perks, medal.effect); });
   officerScarEffects(o, rec);                                                    // (v301.0, section 5lc: the same step puts a record's scars back on a live officer after each write)
   o.boldness = clampNumber(o.boldness + o.scarBoldness, 0, 1);
+  if (rec.pinAxes) { for (const id in rec.pinAxes) o[id] = rec.pinAxes[id]; o.scarBoldness = 0; o.pinAxes = rec.pinAxes; }   // (v383.0, section 2l OFFICER_GUESTS) a guest's personality never moves
   initOfficerLearning(o);
   const tw = rec.learned && rec.learned.tw;
   if (Array.isArray(tw) && tw.length === o.tw.length) for (let k = 0; k < tw.length; k++) o.tw[k] = num(tw[k], 0);
@@ -93572,6 +93889,7 @@ function judgeAction(act) {
 // Moves one axis by delta, shrinking the move near the end of the slider it is heading for (learningSoftZone), and never using up more than learningMaxRoomShare of the room that is left
 // (so a number gets closer and closer to 0 or 1 without being stuck on it). Returns how far it really moved.
 function moveAxis(o, id, delta) {
+  if (o.pinAxes && o.pinAxes[id] !== undefined) return 0;   // (v383.0, section 2l OFFICER_GUESTS) a guest's personality never moves
   const v = o[id];
   const room = delta > 0 ? 1 - v : v;
   if (!(room > 0)) return 0;
@@ -93877,6 +94195,7 @@ function writeBackOfficers(part) {
     if (o.xpBy) applyCareer(rec, o, info, events);                                // (stop 3: skills, medals, scars, promotion; may change o's skills and xp)
     for (let k = 0; k < OFFICER_AXES.length; k++) rec.axes[OFFICER_AXES[k].id] = o[OFFICER_AXES[k].id];
     if (o.scarBoldness) rec.axes.boldness = clampNumber(o.boldness - o.scarBoldness, 0, 1);   // (a scar's pull is not the officer's own number)
+    if (rec.pinAxes) for (const id in rec.pinAxes) rec.axes[id] = rec.pinAxes[id];   // (v383.0, section 2l OFFICER_GUESTS) a guest's personality never moves
     for (let k = 0; k < OFFICER_SKILLS.length; k++) rec.skills[OFFICER_SKILLS[k].id] = o[OFFICER_SKILLS[k].id];
     rec.xp = o.xp;
     rec.learned = { tw: Array.from(o.tw) };
@@ -100407,7 +100726,7 @@ function closeKeepCanvas(canvas, key, meta) {
 // (CLOSE_LOOK.keepDrawn). what: everything the picture is drawn from, as text (the art, the design, the size, the livery). It is filed under that and
 // the build's fingerprint (CLOSE_BUILD_PRINT, made by tools/build.js from every source file), so a picture drawn by older art is never read back.
 // cb(pic): the same { canvas, ... } as make() gives (read back: a fresh canvas with the kept measurements), or null when it could not be drawn.
-const CLOSE_BUILD_PRINT = '8861b49656b8';
+const CLOSE_BUILD_PRINT = '3f554309f12b';
 function closeKeptPicture(what, make, cb) {
   const fresh = function (key) {
     let pic = null;
@@ -107940,7 +108259,7 @@ function feedbackScreenWords() {
 // Everything the game adds to a note by itself. Each line is a short label and a value.
 function feedbackContext() {
   const c = {};
-  c.build = typeof GAME_VERSION !== 'undefined' ? GAME_VERSION : 'v382.0';
+  c.build = typeof GAME_VERSION !== 'undefined' ? GAME_VERSION : 'v386.0';
   c.where = feedbackScreenWords();
   if (typeof campaign !== 'undefined' && campaign && typeof gameModeNow === 'function' && gameModeNow() === 'campaign') {
     c.warWeek = Math.floor(campaign.week || 0);
@@ -117480,6 +117799,7 @@ function drawAdmiralView() {
 
   // ---- 3c. (v80) The Admiral's line: the arc, each Fleet's stretch, the reserve spot and the threat (06e part 5) ----
   if (coreLineActive(a.side)) drawCoreLine(a, z);
+  if (typeof frontLineOn === 'function' && frontLineOn(a.side)) frontLineDraw(a, z);   // (v386.0, 06c9d) the floating front line across the lane to the next enemy place
 
   // ---- 4. The orders in force: an arrow from each squadron to the place its order sends it ----
   const arrows = [];
@@ -141543,7 +141863,7 @@ BUREAU2_SCREEN_API.testRange = { run: testRangeRun, state: testRange, plan: func
 //   adopted habits come along in its copy code and into every new campaign. A doctrine changed in the Bureau after the save updates the plan's copy.
 //   DOCTRINE TEMPLATES (LIBRARY.templates: [{ name, doctrine, savedAt }]) live here too, so they carry over as well. A plan from before v37 has no doctrine: Auto.
 // =====================================================================
-const GAME_VERSION = 'v382.0';                    // the game version written on every saved plan ((v198.0) the build fills it in from the file name)
+const GAME_VERSION = 'v386.0';                    // the game version written on every saved plan ((v198.0) the build fills it in from the file name)
 const LIBRARY_KEY = 'engineersWar.library';
 const LIBRARY_FORMAT = 1;
 const LIBRARY_CODE_SHIP = 'EW-SHIP-1:', LIBRARY_CODE_LIB = 'EW-LIB-1:';
