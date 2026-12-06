@@ -4034,6 +4034,48 @@ body.cm-sheet-open #tutLayer { display: none; }
 #stScreen .br-h1 { font-size: clamp(30px, 3.6vw, 46px) !important; line-height: 1 !important; }
 #stScreen .br-points { margin: 8px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; font-size: 14.5px; line-height: 1.45; }
 #stScreen .br-points li::marker { font: 12px var(--font-data, monospace); color: #8c969e; }
+/* (v385.0, section 7x3) Our Fleets: the order of battle as a tree. Steel rows on the plotting table; read only, a click opens or closes a row. */
+#stScreen .ft-wrap { display: flex; flex-direction: column; gap: 10px; }
+#stScreen .ft-admiral { display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: #161b1f; border: 1px solid #3a434a; border-left: 4px solid #9fb2bf; }
+#stScreen .ft-face .bs-portrait { width: 56px; height: 56px; overflow: hidden; border: 1px solid #3a434a; background: #0a1016; }
+#stScreen .ft-face .bs-portrait img, #stScreen .ft-face .bs-portrait svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+#stScreen .ft-adm-name { font: 700 17px var(--font-ui); color: #f1f5f7; }
+#stScreen .ft-adm-sub { font: 12px var(--font-data, monospace); color: #8c969e; margin-top: 2px; }
+#stScreen .ft-closeall { margin-left: auto; font: 600 12px var(--font-data, monospace); letter-spacing: .06em; text-transform: uppercase; padding: 6px 12px; background: transparent; color: #c9cdd0; border: 1px solid #3a434a; cursor: pointer; }
+#stScreen .ft-closeall:hover { border-color: #9fb2bf; color: #f1f5f7; }
+#stScreen .ft-tree { display: flex; flex-direction: column; gap: 2px; }
+#stScreen .ft-kids { display: flex; flex-direction: column; gap: 2px; margin-left: 22px; padding-left: 8px; border-left: 1px solid #2c343a; }
+#stScreen .ft-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 34px; padding: 5px 10px; text-align: left; background: #161b1f; color: #d9dee2; border: 1px solid #262e34; cursor: pointer; font: 14px var(--font-ui); }
+#stScreen .ft-row.leaf { cursor: default; }
+#stScreen .ft-row:hover { background: #1d2328; border-color: #3a434a; }
+#stScreen .ft-row.open { background: #222a30; border-color: #4a555d; }
+#stScreen .ft-row:focus-visible { outline: 2px solid #f1f5f7; outline-offset: 1px; }
+#stScreen .ft-fleet { min-height: 40px; font-size: 15px; }
+#stScreen .ft-fleet .ft-name { font-weight: 700; color: #f1f5f7; letter-spacing: .02em; }
+#stScreen .ft-div .ft-name { font-weight: 600; color: #e6ebee; }
+#stScreen .ft-sq { font-size: 13.5px; background: #13181b; }
+#stScreen .ft-tw { flex: none; width: 14px; color: #9fb2bf; font-size: 12px; text-align: center; }
+#stScreen .ft-sw { flex: none; width: 10px; height: 10px; border: 1px solid rgba(255,255,255,.25); }
+#stScreen .ft-rg { flex: none; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; color: #c9cdd0; }
+#stScreen .ft-rg svg { width: 18px; height: 18px; }
+#stScreen .ft-name { flex: none; white-space: nowrap; }
+#stScreen .ft-off { flex: none; font: 13px var(--font-data, monospace); color: #b9c4cc; white-space: nowrap; }
+#stScreen .ft-off i { font-style: normal; color: #8c969e; }
+#stScreen .ft-off.none { color: #6c757c; }
+#stScreen .ft-note { flex: 1 1 auto; min-width: 0; color: #8c969e; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#stScreen .ft-data { flex: none; margin-left: auto; font: 12.5px var(--font-data, monospace); color: #c9cdd0; white-space: nowrap; }
+#stScreen .ft-ships { flex-direction: row; flex-wrap: wrap; gap: 4px; padding: 4px 0 6px 8px; }
+#stScreen .ft-ship { display: inline-flex; align-items: center; gap: 6px; padding: 3px 7px; background: #11161a; border: 1px solid #262e34; font: 11.5px var(--font-data, monospace); color: #b9c4cc; }
+#stScreen .ft-ship b { font-weight: 600; color: #d9dee2; min-width: 30px; }
+#stScreen .ft-ship.flag { border-color: #9fb2bf; } #stScreen .ft-ship.flag b { color: #f1f5f7; letter-spacing: .06em; }
+#stScreen .ft-ship.out { opacity: .6; }
+#stScreen .ft-ship.away { color: #8c969e; border-style: dashed; }
+#stScreen .ft-bar { display: inline-block; width: 38px; height: 5px; background: #2c343a; }
+#stScreen .ft-bar i { display: block; height: 100%; }
+#stScreen .ft-bar i.good { background: #6fc2a0; } #stScreen .ft-bar i.mid { background: #c9cdd0; } #stScreen .ft-bar i.bad { background: #c86a6a; }
+#stScreen .ft-pct { color: #8c969e; }
+#stScreen .ft-foot { font: 12px var(--font-data, monospace); color: #6c757c; }
+@media (max-width: 760px) { #stScreen .ft-note { display: none; } #stScreen .ft-row { flex-wrap: wrap; } #stScreen .ft-kids { margin-left: 10px; } }
 </style>
 <style>
 /* (v298.0) THE GAME'S TOOLTIPS: one look for every tip in the game (section 0f, js/00f-0f-tooltips.js).
@@ -100726,7 +100768,7 @@ function closeKeepCanvas(canvas, key, meta) {
 // (CLOSE_LOOK.keepDrawn). what: everything the picture is drawn from, as text (the art, the design, the size, the livery). It is filed under that and
 // the build's fingerprint (CLOSE_BUILD_PRINT, made by tools/build.js from every source file), so a picture drawn by older art is never read back.
 // cb(pic): the same { canvas, ... } as make() gives (read back: a fresh canvas with the kept measurements), or null when it could not be drawn.
-const CLOSE_BUILD_PRINT = '3f554309f12b';
+const CLOSE_BUILD_PRINT = '1e1cf16dc5a0';
 function closeKeptPicture(what, make, cb) {
   const fresh = function (key) {
     let pic = null;
@@ -109927,7 +109969,7 @@ function cmBuild() {
       '<button class="tb" data-mat="bookmark" type="button" data-cm="tab" data-id="council" title="(stop 8) The War Council: its minutes, and the offices of its members, where they ask you to back their move"><svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg>Council Room</button>' +
       '<button class="tb hidden" data-mat="bookmark" type="button" data-cm="tab" data-id="research" id="cmTabResearch" title="Research: who pays for which project, and what each one opens (the war waits while it is open)"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.5 6h7M7.3 8.2l3.5 7.6M16.7 8.2l-3.5 7.6"/></svg>Research</button>' +   // (v30 C3: the Research tab, section 7u; shown once research runs or the Luna deposit is known)
       '<button class="tb" data-mat="bookmark" type="button" data-cm="tab" data-id="officers" title="Your officers: their dossiers, and the library of officers you keep from war to war (the war waits while it is open)"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/><path d="M9 3.5l3-1.5 3 1.5"/></svg>Officers</button>' +   // (v106.0, section 10j2)
-      '<button class="tb" data-mat="bookmark" type="button" data-cm="tab" data-id="intel" id="cmTabIntel" title="Intel: the Section T files on the enemy ships we have met (first contact, then the full report)"><svg viewBox="0 0 24 24"><path d="M4 6h6l2 2h8v11H4z"/><path d="M9 13h6M12 10v6"/></svg>Intel</button>' +   // (v294.0, section 7x; v294.1 Alex: the tab is named Intel)
+      '<button class="tb" data-mat="bookmark" type="button" data-cm="tab" data-id="intel" id="cmTabIntel" title="Intel: the Section T files on the enemy ships we have met, the Admiralty briefings, and our Fleets as a tree"><svg viewBox="0 0 24 24"><path d="M4 6h6l2 2h8v11H4z"/><path d="M9 13h6M12 10v6"/></svg>Intel</button>' +   // (v294.0, section 7x; v294.1 Alex: the tab is named Intel)
       '<button class="tb" data-mat="bookmark" type="button" data-cm="tab" data-id="bureau" title="The Design Bureau: mark which designs Earth\'s yards may build"><svg viewBox="0 0 24 24"><path d="M3.5 3.5h17v17h-17z"/><path d="M3.5 9.5h17M9.5 3.5v17" stroke-dasharray="2 2"/><path d="M12 13l3 5h-6z"/></svg>Design Bureau</button>' +
       // (v60, Alex 29 Oct) no Proving grounds tab here any more: the Proving grounds are on the main menu (and the Menu's sheet)
       '<div class="clockbox" data-mat="metal"><div class="date" id="cmDateBox" data-mat="lamp"><b id="cmDate">WEEK 0 · DAY 1</b></div>' +   // (v253.0) the slim bar: no small word above the date, no caption by the speeds
@@ -119359,7 +119401,8 @@ function stBuild() {
     const t = e.target.closest('[data-st]'); if (!t) return;
     if (t.dataset.st === 'close') stClose();
     else if (t.dataset.st === 'file') { ST.cur = t.dataset.fam; stRender(); }
-    else if (t.dataset.st === 'shelf') { BR.shelf = t.dataset.shelf === 'briefs' ? 'briefs' : 'files'; stRender(); }   // (v348.0) Enemy files or Briefings
+    else if (t.dataset.st === 'shelf') { BR.shelf = t.dataset.shelf === 'briefs' ? 'briefs' : t.dataset.shelf === 'fleets' ? 'fleets' : 'files'; stRender(); }   // (v348.0) Enemy files or Briefings; (v385.0) or our Fleets
+    else if (t.dataset.st === 'ft') { ftToggle(t.dataset.key); stRender(); }                                          // (v385.0, section 7x3) a row of the fleet tree opens or closes
     else if (t.dataset.st === 'brief') { BR.cur = t.dataset.brief; BR.shelf = 'briefs'; stRender(); }
   });
   document.addEventListener('keydown', function (e) { if (ST.open && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); stClose(); } }, true);
@@ -119369,9 +119412,11 @@ function stOpen(fam) {
   const S = stState();
   stBuild();
   if (typeof fam === 'string' && /^brief:?/.test(fam)) { BR.shelf = 'briefs'; BR.cur = fam.slice(6); fam = ''; }   // (v348.0, section 7x2) a briefing's card or Dispatch
+  else if (fam === 'fleets') { BR.shelf = 'fleets'; fam = ''; }                                // (v385.0, section 7x3) straight to our order of battle
   else if (fam) BR.shelf = 'files';
   if (fam && S && S.files[fam]) ST.cur = fam;
-  if (!S && typeof briefState === 'function' && briefState()) BR.shelf = 'briefs';
+  if (BR.shelf === 'fleets' && !(typeof ftOn === 'function' && ftOn())) BR.shelf = 'files';
+  if (!S && BR.shelf !== 'fleets' && typeof briefState === 'function' && briefState()) BR.shelf = 'briefs';
   if (!ST.cur || !S || !S.files[ST.cur]) { ST.cur = ''; if (S) for (const f of stOrder()) if (S.files[f]) { ST.cur = f; } }
   ST.open = true;
   document.getElementById('stScreen').classList.remove('hidden');
@@ -119390,6 +119435,12 @@ function stRender() {
   const files = S ? S.files : {}, order = stOrder(), R = stRaceWords();
   // (v348.0, section 7x2) two shelves in a war: Section T's enemy files, and the Admiralty briefings (a Sylph war has briefings only)
   const briefs = typeof briefState === 'function' && !!briefState();
+  const fleetsOn = typeof ftOn === 'function' && ftOn();
+  if (fleetsOn && BR.shelf === 'fleets') {   // (v385.0, section 7x3) our order of battle, as a tree
+    el.innerHTML = '<div class="st-wrap"><div class="st-head"><div class="st-title">Intel <small>Our order of battle, from the Admiral down to each ship</small></div>' +
+      (ST.lent ? '' : '<button type="button" class="st-close" data-st="close" title="Back (Esc)">Back</button>') + '</div>' + stShelvesHtml(S, 'fleets', briefs ? briefUnread() : 0) + ftShelfHtml() + '</div>';
+    return;
+  }
   if (briefs && (!S || BR.shelf === 'briefs')) {
     BR.shelf = 'briefs';
     const got = briefGot().length, unread = briefUnread();
@@ -119406,16 +119457,17 @@ function stRender() {
     tabs += '<button type="button" class="st-tab" data-st="file" data-fam="' + esc(f) + '" aria-selected="' + (f === ST.cur) + '">' + esc(f) + ' <i>' + (F.full >= 0 ? 'filed' : 'contact') + '</i></button>';
   }
   el.innerHTML = '<div class="st-wrap"><div class="st-head"><div class="st-title">Intel <small>Section T, Admiralty technical intelligence. ' + R.things + '. ' + n + ' of ' + order.length + ' opened</small></div>' +
-    (ST.lent ? '' : '<button type="button" class="st-close" data-st="close" title="Back (Esc)">Back</button>') + '</div>' + (briefs ? stShelvesHtml(S, 'files', briefUnread()) : '') + '<div class="st-tabs">' + tabs + '</div>' +
+    (ST.lent ? '' : '<button type="button" class="st-close" data-st="close" title="Back (Esc)">Back</button>') + '</div>' + (briefs || fleetsOn ? stShelvesHtml(S, 'files', briefs ? briefUnread() : 0) : '') + '<div class="st-tabs">' + tabs + '</div>' +
     (ST.cur && files[ST.cur] ? stFileHtml(ST.cur, files[ST.cur]) : '<div class="st-empty">No files yet. Section T opens one the first time our ships meet a new enemy ship type.</div>') + '</div>';
   if (ST.cur && files[ST.cur]) stDrawPlates(ST.cur, files[ST.cur].full >= 0);
 }
 
-// (v348.0) The two shelves of the Intel screen in a war: Section T's enemy files and the Admiralty briefings
+// (v348.0) The shelves of the Intel screen in a war: Section T's enemy files and the Admiralty briefings; (v385.0, section 7x3) and our Fleets as a tree
 function stShelvesHtml(S, on, unread) {
   const n = S ? stOrder().filter(function (f) { return S.files[f]; }).length : 0;
   return '<div class="st-shelves" role="tablist">' + (S ? '<button type="button" role="tab" class="st-shelf" data-st="shelf" data-shelf="files" aria-selected="' + (on === 'files') + '">Enemy files <i>' + n + '</i></button>' : '') +
-    '<button type="button" role="tab" class="st-shelf" data-st="shelf" data-shelf="briefs" aria-selected="' + (on === 'briefs') + '">Briefings <i>' + briefGot().length + (unread > 0 ? ', ' + unread + ' new' : '') + '</i></button></div>';
+    (typeof briefState === 'function' && briefState() ? '<button type="button" role="tab" class="st-shelf" data-st="shelf" data-shelf="briefs" aria-selected="' + (on === 'briefs') + '">Briefings <i>' + briefGot().length + (unread > 0 ? ', ' + unread + ' new' : '') + '</i></button>' : '') +
+    (typeof ftOn === 'function' && ftOn() ? '<button type="button" role="tab" class="st-shelf" data-st="shelf" data-shelf="fleets" aria-selected="' + (on === 'fleets') + '">Our Fleets <i>' + fmtWhole(ftShipCount()) + ' ships</i></button>' : '') + '</div>';   // (v385.0, section 7x3)
 }
 const ST_CAT_COL = { weapons: '#ff5b5b', crew: '#cfd9e0', drives: '#3f8fc0', power: '#4fd1b0', defence: '#33424e', other: '#7a8790' };
 function stCat(p) { return p.cat === 'weapons' ? 'weapons' : p.cat === 'crew' ? 'crew' : p.cat === 'drives' ? 'drives' : p.cat === 'defence' ? 'defence' : /reactor/i.test(p.name) ? 'power' : 'other'; }
@@ -120336,6 +120388,140 @@ function brPlateOrgans() {
 if (typeof DISPATCH_LINES !== 'undefined') {
   DISPATCH_LINES['intel.brief'] = { kind: 'gov', crit: false, from: 'Admiralty', title: 'Briefing: {title}', pop: 'New briefing: {title}', text: 'A new briefing for the Chief Designer, "{title}". It is under the Intel tab, Briefings.' };
 }
+// ---- 7x3. (v385.0, Alex 6 Dec: "in the intel page, lets get a tab that has the current fleet organization, in tree form") ----
+// The third shelf of the Intel screen in a war: OUR ORDER OF BATTLE, as a tree read straight from the live chain of command (the same Admiral,
+// Fleets, Divisions and squadrons the AI officers command; the same source as the battle screen's fleet tree, section 7p):
+//   the Admiral > each Fleet (the empty ones too) > its Divisions > each Division's squadrons > each squadron's ships.
+// Every row shows its commander's rank and name. Read only: the player never gives orders, so a click only opens or closes a row.
+// Quick with thousands of ships: everything starts closed and only the rows that are open are built, so a closed Fleet costs one row.
+// What is open is kept in FT.open ('f:<Fleet id>', 'd:<Division id>', 's:<squadron>', 'loose', 'free') while the game runs; display only.
+const FT = { open: new Set() };
+// The shelf is there in a war with a chain of command (not in the tutorial's or Last Stand's own Intel, which have no Fleets).
+function ftOn() { return typeof gameWarHere === 'function' && gameWarHere() && typeof cmdOn === 'function' && cmdOn() && typeof admirals !== 'undefined'; }
+function ftLive() { return typeof campaignBattleLive === 'function' && campaignBattleLive(); }
+// Our ships in the fight now (the count on the shelf's tab).
+function ftShipCount() {
+  if (!ftLive()) return 0;
+  let n = 0;
+  for (let k = 0; k < fleets[BLUE].divisions.length; k++) { const dv = divisions[fleets[BLUE].divisions[k]]; if (dv && !dv.dissolved) n += bsDivisionShips(dv); }
+  for (const sq of ftFreeSquads()) n += sqAlive[sq];
+  return n;
+}
+// Our live squadrons in no Division (stations and any squadron still waiting to join one).
+function ftFreeSquads() {
+  const out = [];
+  for (let sq = 1; sq < squadronCount; sq++) if (sqSide[sq] === BLUE && sqRetired[sq] !== 1 && sqAlive[sq] > 0 && !(sqDivision[sq] > 0)) out.push(sq);
+  return out;
+}
+function ftArrow(key, canOpen) {
+  if (!canOpen) return '<span class="ft-tw none"></span>';
+  return '<span class="ft-tw">' + (FT.open.has(key) ? '&#9662;' : '&#9656;') + '</span>';
+}
+// One row: the arrow, a colour swatch, the unit's name, its commander (rank and name), a short note, and the counts on the right.
+function ftRow(level, key, canOpen, sw, name, who, note, data, tip) {
+  const open = canOpen && FT.open.has(key);
+  return '<button type="button" class="ft-row ft-' + level + (open ? ' open' : '') + (canOpen ? '' : ' leaf') + '" data-st="ft" data-key="' + esc(key) + '"' + (canOpen ? ' aria-expanded="' + open + '"' : '') + ' title="' + esc(tip) + '">' +
+    ftArrow(key, canOpen) + (sw ? '<span class="ft-sw" style="background:' + sw + '"></span>' : '') +
+    '<span class="ft-name">' + esc(name) + '</span>' + (who ? '<span class="ft-who">' + who + '</span>' : '') + (note ? '<span class="ft-note">' + esc(note) + '</span>' : '') +
+    '<span class="ft-data">' + esc(data) + '</span></button>';
+}
+// A commander's rank and name ("VAdm. T. Jansen"), with the full rank in its tooltip and the red cross when the post's own commander is away wounded.
+function ftWho(o, fallback, postId, side, away) {
+  if (!o) return '<span class="ft-off none">no commander</span>';
+  const full = o.rank ? rankName(o.rank, side) : postName(postId, side);
+  return '<span class="ft-off" title="' + esc((full ? full + ' ' : '') + o.name + (o.actingFrom ? ' (acting)' : '')) + '">' + esc(officerShortName(o, fallback)) + (o.actingFrom ? ' <i>acting</i>' : '') + '</span>' + (away ? bsWoundTag(away) : '');
+}
+function ftFleetHtml(F) {
+  const divs = cmdFleetDivisions(F), key = 'f:' + F.id, fkey = gameFleetKeyOf(F), ships = cmdFleetShips(F);
+  let html = ftRow('fleet', key, divs.length > 0, fleetShadeOf(F), F.name, ftWho(F.officer, 'VAdm.', 'vice-admiral', F.side, woundActingNote('nfleet', F)),
+    divs.length ? bsFleetOrderText(F) : '', divs.length ? fmtWhole(ships) + ' ships · ' + plural(divs.length, 'Division') : 'no ships yet', cmdFleetLabel(F) + (fkey ? ' (key ' + fkey + ' jumps the battle view to it)' : ''));
+  if (divs.length && FT.open.has(key)) { html += '<div class="ft-kids">'; for (const dv of divs) html += ftDivisionHtml(dv); html += '</div>'; }
+  return html;
+}
+function ftDivisionHtml(dv) {
+  const squads = divisionAliveSquads(dv), key = 'd:' + dv.id, rid = divisionRoleId(dv), role = rid ? roleById(rid) : null;
+  const note = (role ? role.name + (dv.reserveRole === 1 ? ' (reserve)' : '') + ' · ' : '') + bsDivisionOrderText(dv);
+  let html = ftRow('div', key, squads.length > 0, divisionColor(dv), dv.name, ftWho(dv.officer, 'Cdre', 'commodore', dv.side, woundActingNote('division', dv)),
+    note, fmtWhole(bsDivisionShips(dv)) + ' ships · ' + plural(squads.length, 'squadron'), divisionLabel(dv));
+  if (squads.length && FT.open.has(key)) { html += '<div class="ft-kids">'; for (const sq of squads) html += ftSquadHtml(sq); html += '</div>'; }
+  return html;
+}
+function ftSquadHtml(sq) {
+  const key = 's:' + sq, role = roleById(cmdRoleOfSquadron(sq)), t = SHIP_TYPES[sqType[sq]], o = sqOfficer[sq];
+  const inFight = sqInFightCount(sq), alive = sqAlive[sq], station = isStationSquad(sq);
+  const name = station ? stationNameOf(sq) : (role ? role.name : 'Squadron') + ' · ' + squadCallSign(sq);
+  const who = o && !station ? ftWho(o, '', '', BLUE, woundActingNote('squadron', sq)) : '';
+  // (a squadron row leads with its role glyph, the one the map tags use)
+  const canOpen = alive > 0 && !station;                              // (a station is one ship: nothing to open)
+  let html = '<button type="button" class="ft-row ft-sq' + (canOpen && FT.open.has(key) ? ' open' : '') + (canOpen ? '' : ' leaf') + '" data-st="ft" data-key="' + key + '"' + (canOpen ? ' aria-expanded="' + FT.open.has(key) + '"' : '') + ' title="' + esc((station ? 'Station: ' : (role ? role.name + ' (' + role.napoleonic + ') ' : '') + 'squadron of ') + (t ? t.name : 'ships') + (o && !station ? ', led by ' + officerShortName(o, '') : '')) + '">' +
+    ftArrow(key, canOpen) + '<span class="ft-rg">' + (role && !station ? roleGlyphSvg(role.id) : '') + '</span><span class="ft-name">' + esc(name) + '</span>' + who +
+    '<span class="ft-note">' + esc(t ? t.name + (hullSizeName(sqType[sq]) ? ' (' + hullSizeName(sqType[sq]).toLowerCase() + ')' : '') : '') + '</span>' +
+    '<span class="ft-data">' + (inFight < alive ? fmtWhole(inFight) + ' of ' : '') + plural(alive, 'ship') + (sqAway[sq] > 0 ? ' · ' + sqAway[sq] + ' away' : '') + '</span></button>';
+  if (canOpen && FT.open.has(key)) html += ftShipsHtml(sq);
+  return html;
+}
+// A squadron's ships, opened: one small card each (its number in the squadron, the flagship marked, its hull left), plus any away at the docks.
+function ftShipsHtml(sq) {
+  let html = '<div class="ft-kids ft-ships">', no = 0;
+  const lead = sqLeader[sq];
+  for (let k = sqStart[sq], end = k + sqSize[sq]; k < end; k++) {
+    const m = sqMembers[k];
+    if (sqMemberAway[k] !== 0 || m < 0 || shipAlive[m] !== 1 || shipSquad[m] !== sq) continue;
+    no++;
+    const hull = Math.max(0, Math.min(100, Math.round(shipHullFrac(m) * 100))), out = shipRetreating[m] !== 0;
+    const band = hull >= 70 ? 'good' : hull >= 35 ? 'mid' : 'bad';
+    html += '<span class="ft-ship' + (m === lead ? ' flag' : '') + (out ? ' out' : '') + '" title="' + esc(SHIP_TYPES[shipType[m]].name + ' ' + no + (m === lead ? ', the squadron\'s flagship' : '') + ', hull ' + hull + '%' + (out ? ', pulling out of the fight' : '') + (wingN[m] > 0 ? '. ' + wingCraftLine(m) : '')) + '">' +
+      '<b>' + (m === lead ? 'FLAG' : '#' + no) + '</b><span class="ft-bar"><i class="' + band + '" style="width:' + hull + '%"></i></span><span class="ft-pct">' + hull + '%</span></span>';
+  }
+  if (sqAway[sq] > 0) html += '<span class="ft-ship away" title="Ships of this squadron away from the fight (docked for repairs or on the way)"><b>' + sqAway[sq] + ' away</b></span>';
+  return html + '</div>';
+}
+// The whole shelf.
+function ftShelfHtml() {
+  if (!ftLive()) return '<div class="st-empty">The order of battle is read from the fleets at the front. It shows once the war\'s battle is under way.</div>';
+  const a = admirals[BLUE], o = a ? a.officer : null;
+  const live = gameFleetsInKeyOrder();
+  let html = '', divCount = 0, done = new Set();
+  for (const F of live) { const divs = cmdFleetDivisions(F); divCount += divs.length; for (const dv of divs) done.add(dv.id); html += ftFleetHtml(F); }
+  // Divisions in no Fleet, and squadrons in no Division, each folded under one row
+  const loose = [];
+  for (let d = 0; d < fleets[BLUE].divisions.length; d++) { const dv = divisions[fleets[BLUE].divisions[d]]; if (dv && !dv.dissolved && !done.has(dv.id) && dv.squads.length > 0 && divisionAliveSquads(dv).length > 0) loose.push(dv); }
+  if (loose.length) {
+    let n = 0; for (const dv of loose) n += bsDivisionShips(dv);
+    divCount += loose.length;
+    html += ftRow('fleet', 'loose', true, '', 'Not in a Fleet', '', 'Divisions the Admiral commands directly', fmtWhole(n) + ' ships · ' + plural(loose.length, 'Division'), 'Divisions not yet given to a Fleet');
+    if (FT.open.has('loose')) { html += '<div class="ft-kids">'; for (const dv of loose) html += ftDivisionHtml(dv); html += '</div>'; }
+  }
+  const free = ftFreeSquads();
+  if (free.length) {
+    let n = 0; for (const sq of free) n += sqAlive[sq];
+    html += ftRow('fleet', 'free', true, '', 'Stations and squadrons in no Division', '', 'stations, and squadrons waiting to join a Division', fmtWhole(n) + ' ships · ' + plural(free.length, 'squadron'), 'Squadrons outside every Division');
+    if (FT.open.has('free')) { html += '<div class="ft-kids">'; for (const sq of free) html += ftSquadHtml(sq); html += '</div>'; }
+  }
+  const total = ftShipCount();
+  const top = '<div class="ft-admiral">' + (o && typeof portraitHtml === 'function' ? '<span class="ft-face">' + portraitHtml(o) + '</span>' : '') +
+    '<div><div class="ft-adm-name">' + (o ? ftWho(o, 'Adm.', 'admiral', BLUE, typeof woundActingNote === 'function' && a ? woundActingNote('fleet', a) : '') : '<span class="ft-off none">no Admiral</span>') + '</div>' +
+    '<div class="ft-adm-sub">' + esc(postName('admiral', BLUE)) + ', in command at the front · ' + fmtWhole(total) + ' ships in ' + plural(live.length, 'Fleet') + ', ' + plural(divCount, 'Division') + '</div></div>' +
+    (FT.open.size ? '<button type="button" class="ft-closeall" data-st="ft" data-key="*">Close all</button>' : '') + '</div>';
+  return '<div class="ft-wrap">' + top + '<div class="ft-tree" role="tree">' + html + '</div>' +
+    '<div class="ft-foot">Read only: the officers command the fleets. Click a row to open it. Kept up to date every few seconds while the war runs (war week ' + (campaign ? Math.floor(campaign.week) : '-') + ').</div></div>';
+}
+// A click on a row opens or closes it ('*' closes everything).
+function ftToggle(key) {
+  if (key === '*') FT.open.clear();
+  else if (FT.open.has(key)) FT.open.delete(key);
+  else FT.open.add(key);
+}
+// While the shelf is open the tree is redrawn every 3 seconds, so the counts and hulls follow the war (a closed tree is a few rows, well under a
+// millisecond). Not in the 600 ms after a press, so a redraw never swallows a click.
+const FT_REFRESH_MS = 3000;
+let ftLastPress = 0;
+document.addEventListener('pointerdown', function () { ftLastPress = performance.now(); }, true);
+setInterval(function () {
+  if (typeof ST === 'undefined' || !ST.open || typeof BR === 'undefined' || BR.shelf !== 'fleets' || !ftOn()) return;
+  if (performance.now() - ftLastPress < 600 || document.hidden) return;
+  stRender();
+}, FT_REFRESH_MS);
 // =====================================================================
 // 8. SETUP SCREEN  (choose ships, edit stats and doctrine, set the seed, start the battle; export / import all the data)
 //    8a  the rows and the checking of what is typed      8b  building the screen      8c  scenarios and starting a battle
